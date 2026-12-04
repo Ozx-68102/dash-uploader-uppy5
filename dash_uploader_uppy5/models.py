@@ -98,18 +98,15 @@ class UploadConfig(BaseModel):
 
     @field_validator("size", mode="before")
     @classmethod
-    def parse_size(cls, v: dict | None) -> SizeConfig:
-        return SizeConfig(**v) if v is not None else SizeConfig()
+    def parse_size(
+        cls, v: SizeConfig | dict[str, int | str] | None
+    ) -> SizeConfig | dict[str, int | str]:
+        return SizeConfig() if v is None else v
 
-    @field_validator("locale_string", mode="before")
-    @classmethod
-    def parse_locale_string(cls, v: dict | None) -> LocaleStringConfig | None:
-        return LocaleStringConfig(**v) if v is not None else None
-
-    @field_serializer("size", when_used="json")
+    @field_serializer("size")
     def serialize_size(self, v: SizeConfig) -> dict[str, int | str]:
         return v.model_dump()
 
-    @field_serializer("locale_string", when_used="json")
+    @field_serializer("locale_string")
     def serialize_locale_string(self, v: LocaleStringConfig | None) -> dict[str, str] | None:
         return v.model_dump(by_alias=True, exclude_none=True) if v is not None else None

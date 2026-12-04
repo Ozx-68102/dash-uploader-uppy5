@@ -7,8 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Ship a PEP 561 `py.typed` marker and `dash_uploader_uppy5.js.map` source map in built sdist and wheel packages (5bc3ab91)
+
 ### Changed
 
+- Type `Upload()` keyword options with `Unpack[TypedDict]` in place of `| object` sentinel defaults, and ship a
+  generated `upload.pyi` stub so editors list every option with its type and real default while `UploadConfig` stays
+  the single source of defaults (ad861660)
 - Upgrade `pydantic` dependency to `>=2.14.4` and replace `populate_by_name=True` on `UploadConfig` with
   `validate_by_name=True, validate_by_alias=True` (b96b747a)
 - Report the server-resolved subfolder in `uploadedFiles[].upload_id`: `""` when `use_upload_id=False` in
@@ -16,6 +23,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   omit `upload_id` fall back to the `uploadId` prop (06fd75e2)
 - Accept `os.PathLike` for `folder` in `du.configurator()` and `UploadHandler`, and switch internal path handling from
   `os.path` to `pathlib` (a9113d89)
+
+### Fixed
+
+- Accept `SizeConfig` and `LocaleStringConfig` instances directly in `Upload()` and `UploadConfig`, and run field
+  serializers in Python dump mode so `locale_string` omits unset `None` keys when passed to Dash (0d01278b)
+
+### Documentation
+
+- Fix the `wait_for_thumbnails_before_upload` description in the README API Parameters table (ef16eccb)
 
 ## [0.3.1] - 2026-06-23
 

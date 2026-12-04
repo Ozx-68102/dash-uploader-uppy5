@@ -29,9 +29,9 @@ setup-git-blame:
 setup-git-hooks:
     sh scripts/setup-git-hooks.sh
 
-# Package the application for distribution using python wheel.
+# Package the application for distribution (sdist and wheel).
 package: clean build
-    uv run python -m build --wheel
+    uv run python -m build
 
 # Format TypeScript (oxfmt) and Python (ruff).
 format:
@@ -45,6 +45,7 @@ check:
     pnpm run typecheck
     uv run ruff format --check
     uv run ruff check
+    uv run python devscripts/gen_upload_stub.py --check
 
 # Publish the package to pypi using twine.
 publish: package

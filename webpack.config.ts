@@ -36,6 +36,7 @@ const config = (_env: Record<string, any> = {}, argv: Record<string, any> = {}):
   return {
     output,
     mode,
+    devtool: "source-map",
     entry,
     target: "web",
     externals,
