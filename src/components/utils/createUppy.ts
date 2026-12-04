@@ -2,31 +2,24 @@ import Uppy from "@uppy/core";
 import XHRUpload from "@uppy/xhr-upload";
 import {UppyCore} from "../types/Uploader";
 
+export const buildUppyCoreOptions = (props: Omit<UppyCore, "uploadUrl" | "uploadId">) => ({
+  autoProceed: props.autoProceed ?? false,
+  allowMultipleUploadBatches: props.allowMultipleUploadBatches ?? true,
+  restrictions: {
+    maxFileSize: props.maxFileSize ?? null,
+    minFileSize: props.minFileSize ?? null,
+    maxTotalFileSize: props.maxTotalFileSize ?? null,
+    maxNumberOfFiles: props.maxNumberOfFiles ?? null,
+    minNumberOfFiles: props.minNumberOfFiles ?? null,
+    allowedFileTypes: props.allowedFileTypes ?? null,
+  },
+});
+
 const createUppy = (props: UppyCore) => {
-  const {
-    uploadUrl: endpoint,
-    autoProceed,
-    allowMultipleUploadBatches,
-    maxFileSize,
-    minFileSize,
-    maxTotalFileSize,
-    maxNumberOfFiles,
-    minNumberOfFiles,
-    allowedFileTypes,
-    uploadId,
-  } = props;
+  const {uploadUrl: endpoint, uploadId, ...coreOptions} = props;
 
   const uppy = new Uppy({
-    autoProceed,
-    allowMultipleUploadBatches,
-    restrictions: {
-      maxFileSize,
-      minFileSize,
-      maxTotalFileSize,
-      maxNumberOfFiles,
-      minNumberOfFiles,
-      allowedFileTypes,
-    },
+    ...buildUppyCoreOptions(coreOptions),
 
     /**
      * Whether to send debugging and warning logs

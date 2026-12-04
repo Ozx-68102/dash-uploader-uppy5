@@ -9,10 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Sync `UppyCore` props (`uploadId`, `uploadUrl`, `autoProceed`, `allowMultipleUploadBatches`, and file restrictions)
+  into the live Uppy instance when updated from Dash callbacks (dedb1642)
 - Ship a PEP 561 `py.typed` marker and `dash_uploader_uppy5.js.map` source map in built sdist and wheel packages (5bc3ab91)
 
 ### Changed
 
+- Upgrade `@uppy/dashboard` to `^5.1.1`, `@uppy/react` to `^5.2.0`, `@uppy/xhr-upload` to `^5.2.0`, and frontend dev
+  dependencies (48e81bc0)
 - Type `Upload()` keyword options with `Unpack[TypedDict]` in place of `| object` sentinel defaults, and ship a
   generated `upload.pyi` stub so editors list every option with its type and real default while `UploadConfig` stays
   the single source of defaults (ad861660)
