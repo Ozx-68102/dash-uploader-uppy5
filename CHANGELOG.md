@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Upgrade `pydantic` dependency to `>=2.14.4` and replace `populate_by_name=True` on `UploadConfig` with
+  `validate_by_name=True, validate_by_alias=True` (b96b747a)
 - Report the server-resolved subfolder in `uploadedFiles[].upload_id`: `""` when `use_upload_id=False` in
   `du.configurator()`, or the sanitized `upload_id` when `use_upload_id=True`; custom `UploadHandler` responses that
   omit `upload_id` fall back to the `uploadId` prop (06fd75e2)
