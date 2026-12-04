@@ -32,6 +32,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Accept `SizeConfig` and `LocaleStringConfig` instances directly in `Upload()` and `UploadConfig`, and run field
   serializers in Python dump mode so `locale_string` omits unset `None` keys when passed to Dash (0d01278b)
+- Preserve custom `upload_handler` subclasses passed to `du.configurator()`, and annotate the parameter as
+  `type[UploadHandler] | None` (7cc5f79b)
 
 ### Documentation
 
