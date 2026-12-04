@@ -13,6 +13,7 @@ Run from the repo root. Python goes through `uv`, Node through `pnpm`. `python` 
   - `uv run ruff format --check`
   - `uv run ruff check`
   - `uv run python devscripts/gen_upload_stub.py --check` (needs a built package)
+  - `uv run pytest` (`just test`, needs a built package)
 - Format: `pnpm run format` and `uv run ruff format` (`just format`)
 - Demo app: `uv run python usage.py` (needs a built package)
 

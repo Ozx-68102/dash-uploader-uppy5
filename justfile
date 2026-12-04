@@ -38,7 +38,11 @@ format:
     pnpm run format
     uv run ruff format
 
-# Check formatting and lint without writing changes.
+# Run Python unit tests.
+test:
+    uv run pytest
+
+# Check formatting, lint, types and tests without writing changes.
 check:
     pnpm run format:check
     pnpm run lint
@@ -46,6 +50,7 @@ check:
     uv run ruff format --check
     uv run ruff check
     uv run python devscripts/gen_upload_stub.py --check
+    uv run pytest
 
 # Publish the package to pypi using twine.
 publish: package
