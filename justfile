@@ -45,6 +45,7 @@ check:
     pnpm run typecheck
     uv run ruff format --check
     uv run ruff check
+    uv run python devscripts/gen_upload_stub.py --check
 
 # Publish the package to pypi using twine.
 publish: package

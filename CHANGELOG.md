@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Type `Upload()` keyword options with `Unpack[TypedDict]` in place of `| object` sentinel defaults, and ship a
+  generated `upload.pyi` stub so editors list every option with its type and real default while `UploadConfig` stays
+  the single source of defaults
 - Upgrade `pydantic` dependency to `>=2.14.4` and replace `populate_by_name=True` on `UploadConfig` with
   `validate_by_name=True, validate_by_alias=True` (b96b747a)
 - Report the server-resolved subfolder in `uploadedFiles[].upload_id`: `""` when `use_upload_id=False` in

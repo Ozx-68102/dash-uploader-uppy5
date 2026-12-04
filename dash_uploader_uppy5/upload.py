@@ -1,5 +1,5 @@
 from inspect import Parameter, Signature
-from typing import Literal
+from typing import Literal, TypedDict, Unpack
 from uuid import uuid4
 
 from pydantic.fields import FieldInfo
@@ -10,117 +10,74 @@ from dash_uploader_uppy5.build.DashUploaderUppy5 import DashUploaderUppy5
 from dash_uploader_uppy5.models import LocaleStringConfig, SizeConfig, UploadConfig
 from dash_uploader_uppy5.utils import update_upload_uri
 
-_UNSET = object()
-
-# Public API fields (upload_url is generated internally by Upload())
-_UPLOAD_API_FIELDS = [
-    "id",
-    "allow_multiple_upload_batches",
-    "allowed_file_types",
-    "disable_done_button",
-    "disable_status_bar",
-    "auto_proceed",
-    "max_file_size",
-    "min_file_size",
-    "max_total_file_size",
-    "max_number_of_files",
-    "min_number_of_files",
-    "upload_id",
-    "disabled",
-    "theme",
-    "note",
-    "size",
-    "hide_progress_details",
-    "disable_thumbnail_generator",
-    "wait_for_thumbnails_before_upload",
-    "show_selected_files",
-    "single_file_full_screen",
-    "locale_string",
-    "file_manager_selection_type",
-    "hide_upload_button",
-    "hide_retry_button",
-    "hide_cancel_button",
-    "auto_clear_on_complete",
-    "hide_drag_over_hint",
-]
-
 # Fields that require MB-to-bytes conversion (model stores bytes, API uses MB)
 _SIZE_FIELDS_MB = {"max_file_size", "min_file_size", "max_total_file_size"}
 
 
-def _get_public_default(field_name: str, field_info: FieldInfo):
-    if field_name in _SIZE_FIELDS_MB:
-        # These fields are stored as bytes in the model, but shown as MB in the public API
-        if field_info.default is not PydanticUndefined:
-            return field_info.default // (1024 * 1024) if field_info.default else None
-        return None
-    if field_name == "size":
-        # SizeConfig default serialized to dict for the signature
-        if field_info.default_factory is not None:
-            return field_info.default_factory().model_dump()
-        return None
-    if field_info.default is not PydanticUndefined:
-        return field_info.default
+class _UploadOptions(TypedDict, total=False):
+    allow_multiple_upload_batches: bool
+    allowed_file_types: list[str] | None
+    disable_done_button: bool
+    disable_status_bar: bool
+    auto_proceed: bool
+    max_file_size: int | None
+    min_file_size: int | None
+    max_total_file_size: int | None
+    max_number_of_files: int | None
+    min_number_of_files: int | None
+    upload_id: str | None
+    disabled: bool
+    theme: Literal["auto", "light", "dark"]
+    note: str | None
+    size: SizeConfig | dict[str, int | str] | None
+    hide_progress_details: bool
+    disable_thumbnail_generator: bool
+    wait_for_thumbnails_before_upload: bool
+    show_selected_files: bool
+    single_file_full_screen: bool
+    locale_string: LocaleStringConfig | dict[str, str] | None
+    file_manager_selection_type: Literal["files", "folders", "both"]
+    hide_upload_button: bool
+    hide_retry_button: bool
+    hide_cancel_button: bool
+    auto_clear_on_complete: bool
+    hide_drag_over_hint: bool
+
+
+def _get_public_default(field_name: str, field_info: FieldInfo) -> object:
+    # A default_factory builds a mutable object (size -> SizeConfig). Show None instead, which
+    # the field's "before" validator turns into the same factory default (see parse_size).
     if field_info.default_factory is not None:
-        return field_info.default_factory()
-    return _UNSET
-
-
-# Fields whose public Upload() parameter accepts dicts in addition to model instances
-_PUBLIC_ANNOTATION_OVERRIDES = {
-    "size": SizeConfig | dict[str, int | str] | None,
-    "locale_string": LocaleStringConfig | dict[str, str] | None,
-}
+        return None
+    default = field_info.get_default()
+    if default is PydanticUndefined:
+        return Parameter.empty
+    if field_name in _SIZE_FIELDS_MB:
+        return default // (1024 * 1024) if default is not None else None
+    return default
 
 
 def _build_upload_signature() -> Signature:
-    # Dynamically build Upload() signature from UploadConfig.model_fields
+    annotations = {"id": str, **_UploadOptions.__annotations__}
     params = []
-    for i, name in enumerate(_UPLOAD_API_FIELDS):
-        f = UploadConfig.model_fields[name]
+    for i, (name, annotation) in enumerate(annotations.items()):
+        field_info = UploadConfig.model_fields[name]
         # First param (id) is positional-or-keyword; the rest are keyword-only
         kind = Parameter.POSITIONAL_OR_KEYWORD if i == 0 else Parameter.KEYWORD_ONLY
         params.append(
             Parameter(
                 name,
                 kind,
-                default=_get_public_default(name, f),
-                annotation=_PUBLIC_ANNOTATION_OVERRIDES.get(name, f.annotation),
+                default=_get_public_default(name, field_info),
+                annotation=annotation,
             )
         )
     return Signature(params)
 
 
 def Upload(
-    id: str | object = _UNSET,
-    *,
-    allow_multiple_upload_batches: bool | object = _UNSET,
-    allowed_file_types: list[str] | None | object = _UNSET,
-    disable_done_button: bool | object = _UNSET,
-    disable_status_bar: bool | object = _UNSET,
-    auto_proceed: bool | object = _UNSET,
-    max_file_size: int | None | object = _UNSET,
-    min_file_size: int | None | object = _UNSET,
-    max_total_file_size: int | None | object = _UNSET,
-    max_number_of_files: int | None | object = _UNSET,
-    min_number_of_files: int | None | object = _UNSET,
-    upload_id: str | None | object = _UNSET,
-    disabled: bool | object = _UNSET,
-    theme: Literal["auto", "light", "dark"] | object = _UNSET,
-    note: str | None | object = _UNSET,
-    size: SizeConfig | dict[str, int | str] | None | object = _UNSET,
-    hide_progress_details: bool | object = _UNSET,
-    disable_thumbnail_generator: bool | object = _UNSET,
-    wait_for_thumbnails_before_upload: bool | object = _UNSET,
-    show_selected_files: bool | object = _UNSET,
-    single_file_full_screen: bool | object = _UNSET,
-    locale_string: LocaleStringConfig | dict[str, str] | None | object = _UNSET,
-    file_manager_selection_type: Literal["files", "folders", "both"] | object = _UNSET,
-    hide_upload_button: bool | object = _UNSET,
-    hide_retry_button: bool | object = _UNSET,
-    hide_cancel_button: bool | object = _UNSET,
-    auto_clear_on_complete: bool | object = _UNSET,
-    hide_drag_over_hint: bool | object = _UNSET,
+    id: str = "uppy5-uploader",
+    **kwargs: Unpack[_UploadOptions],
 ) -> DashUploaderUppy5:
     """
     A dash-uploader-uppy5 component.
@@ -165,8 +122,8 @@ def Upload(
         A string of text to be placed in the Dashboard UI. Defaults to None.
     size: SizeConfig or dict[str, int | str] or None
         Size of the Dashboard. It only accepts "width" and "height".
-        Defaults to {"width": "100%", "height": "100%"} so the uploader fills its parent container
-        instead of Uppy's built-in 650×500px.
+        Defaults to None, which means {"width": "100%", "height": "100%"} so the uploader fills its
+        parent container instead of Uppy's built-in 650×500px.
         Each value may be an int (pixels) or a CSS length string (e.g. "100%", "75px", "50vw", "10rem").
         Examples: {"width": 500, "height": 300}, {"width": "100%", "height": "75px"}
     hide_progress_details: bool
@@ -185,7 +142,7 @@ def Upload(
         Keys use camelCase as in Uppy (e.g. "dropPasteFiles", "browseFiles").
         Placeholders such as %{browseFiles} are supported but not required.
         Examples: {"dropPasteFiles": "Drop your files here"}
-    file_manager_selection_type: Literal["files", "folders", "both"],
+    file_manager_selection_type: Literal["files", "folders", "both"]
         Configure the type of selections allowed when browsing your file system via the file manager selection window. Defaults to "files".
     hide_upload_button: bool
         Show or hide the upload button. Typically paired with a custom upload button using
@@ -213,50 +170,15 @@ def Upload(
     DashUploaderUppy5
         Initialize this Dash component for app.layout.
     """
-    # Collect only parameters the user explicitly passed (exclude _UNSET)
-    overrides = {
-        "id": id,
-        "allow_multiple_upload_batches": allow_multiple_upload_batches,
-        "allowed_file_types": allowed_file_types,
-        "disable_done_button": disable_done_button,
-        "disable_status_bar": disable_status_bar,
-        "auto_proceed": auto_proceed,
-        "max_file_size": max_file_size,
-        "min_file_size": min_file_size,
-        "max_total_file_size": max_total_file_size,
-        "max_number_of_files": max_number_of_files,
-        "min_number_of_files": min_number_of_files,
-        "upload_id": upload_id,
-        "disabled": disabled,
-        "theme": theme,
-        "note": note,
-        "size": size,
-        "hide_progress_details": hide_progress_details,
-        "disable_thumbnail_generator": disable_thumbnail_generator,
-        "wait_for_thumbnails_before_upload": wait_for_thumbnails_before_upload,
-        "show_selected_files": show_selected_files,
-        "single_file_full_screen": single_file_full_screen,
-        "locale_string": locale_string,
-        "file_manager_selection_type": file_manager_selection_type,
-        "hide_upload_button": hide_upload_button,
-        "hide_retry_button": hide_retry_button,
-        "hide_cancel_button": hide_cancel_button,
-        "auto_clear_on_complete": auto_clear_on_complete,
-        "hide_drag_over_hint": hide_drag_over_hint,
-    }
-    overrides = {k: v for k, v in overrides.items() if v is not _UNSET}
-
-    # upload_id: business logic (None -> uuid4), not a model default
-    upload_id = overrides.pop("upload_id", None) or str(uuid4())
-
-    # upload_url: generated at runtime from settings
+    upload_id = kwargs.pop("upload_id", None) or str(uuid4())
     upload_url = update_upload_uri(
         pathname_prefix=settings.requests_pathname_prefix, upload_api=settings.upload_api
     )
-
-    config = UploadConfig(uploadUrl=upload_url, uploadId=upload_id, **overrides)
+    config = UploadConfig.model_validate(
+        {"id": id, "uploadUrl": upload_url, "uploadId": upload_id, **kwargs}
+    )
     return DashUploaderUppy5(**config.model_dump(by_alias=True))
 
 
-# Attach the dynamically generated signature so IDEs and help() show Pydantic defaults
+# Attach the dynamically generated signature so help() and inspect.signature() show Pydantic defaults
 Upload.__signature__ = _build_upload_signature()

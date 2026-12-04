@@ -34,7 +34,7 @@ Issues = "https://github.com/Ozx-68102/dash-uploader-uppy5/issues"
 packages = ["dash_uploader_uppy5", "dash_uploader_uppy5.build"]
 
 [tool.setuptools.package-data]
-dash_uploader_uppy5 = ["build/**/*.js", "build/**/*.json"]
+dash_uploader_uppy5 = ["build/**/*.js", "build/**/*.json", "*.pyi"]
 
 [dependency-groups]
 dev = [
@@ -86,6 +86,7 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401"]
 "dash_uploader_uppy5/upload.py" = ["E501"]  # Long lines in the user-facing Upload() docstring
+"dash_uploader_uppy5/upload.pyi" = ["E501"]  # Generated stub copies the Upload() docstring
 "usage.py" = ["E501"]  # Long setup instructions in the demo comments
 
 [tool.ruff.format]
