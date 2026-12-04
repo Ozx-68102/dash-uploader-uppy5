@@ -8,14 +8,14 @@ build_dir = package_root / "build"
 build_dir.mkdir(exist_ok=True)
 (build_dir / "__init__.py").touch(exist_ok=True)
 
+# Files emitted into package_root by dash-generate-components and relocated into build_dir.
+# Webpack already writes dash_uploader_uppy5.js(.map/.LICENSE.txt) straight to build_dir.
 generated_files = [
     "_imports_.py",
     "DashUploaderUppy5.py",
     "metadata.json",
     "package-info.json",
     "proptypes.js",
-    "dash_uploader_uppy5.js",
-    "dash_uploader_uppy5.js.LICENSE.txt",
 ]
 
 print(f"Moving generated files to {build_dir}...")
@@ -30,4 +30,4 @@ for file in generated_files:
         shutil.move(src, dst)
         print(f"  Moved {file}")
     else:
-        print(f"  Warning: Expected file {file} not found in root.")
+        print(f"  Warning: Expected file {file} not found in {package_root}.")

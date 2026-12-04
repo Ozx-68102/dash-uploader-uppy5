@@ -34,7 +34,13 @@ Issues = "https://github.com/Ozx-68102/dash-uploader-uppy5/issues"
 packages = ["dash_uploader_uppy5", "dash_uploader_uppy5.build"]
 
 [tool.setuptools.package-data]
-dash_uploader_uppy5 = ["build/**/*.js", "build/**/*.json", "*.pyi"]
+dash_uploader_uppy5 = [
+    "build/**/*.js",
+    "build/**/*.js.map",
+    "build/**/*.json",
+    "*.pyi",
+    "py.typed",
+]
 
 [dependency-groups]
 dev = [

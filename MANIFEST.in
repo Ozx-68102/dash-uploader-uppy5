@@ -1,6 +1,7 @@
 include README.md
 include LICENSE
 include package.json
+include dash_uploader_uppy5/py.typed
 include dash_uploader_uppy5/upload.pyi
 
 recursive-include dash_uploader_uppy5/build *.js *.js.map *.json *.py
