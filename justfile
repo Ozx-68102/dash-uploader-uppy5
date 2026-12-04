@@ -25,6 +25,10 @@ install:
 setup-git-blame:
     sh scripts/setup-git-blame.sh
 
+# Point git hooks to .git-hooks (run once per clone).
+setup-git-hooks:
+    sh scripts/setup-git-hooks.sh
+
 # Package the application for distribution using python wheel.
 package: clean build
     uv run python -m build --wheel
