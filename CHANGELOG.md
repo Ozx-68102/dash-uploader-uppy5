@@ -17,6 +17,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Accept `os.PathLike` for `folder` in `du.configurator()` and `UploadHandler`, and switch internal path handling from
   `os.path` to `pathlib` (a9113d89)
 
+### Fixed
+
+- Accept `SizeConfig` and `LocaleStringConfig` instances directly in `Upload()` and `UploadConfig`, and run field
+  serializers in Python dump mode so `locale_string` omits unset `None` keys when passed to Dash (0d01278b)
+
 ## [0.3.1] - 2026-06-23
 
 ### Changed
