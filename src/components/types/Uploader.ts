@@ -254,7 +254,9 @@ export interface UppyDashboard {
 
 export interface UppyCallbacks {
   /**
-   * List of successfully uploaded files
+   * List of successfully uploaded files.
+   * Each item's `upload_id` is the sanitized subfolder name used on the server,
+   * or `""` when `use_upload_id=False` in `du.configurator()`.
    */
   uploadedFiles?: Array<{
     name: string;
