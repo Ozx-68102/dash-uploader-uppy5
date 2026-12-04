@@ -199,7 +199,7 @@ A list of dictionaries representing successfully uploaded files in the current b
 - **name:** Original filename on user's disk.
 - **size:** File size in bytes.
 - **type:** MIME type.
-- **upload_id:** Custom upload session identifier (UUID by default).
+- **upload_id:** Sanitized subfolder name used on the server, or `""` when `use_upload_id=False` in `du.configurator()`.
 - **response.filename:** Sanitized filename saved on the server.
 
 ### `failedFiles`

@@ -18,16 +18,20 @@ export const useSetupUppyEventHandlers = (
   useUppyEvent(uppy, "complete", (result) => {
     if (!props.setProps) return;
 
-    const uploadedFiles = result.successful?.map((f) => ({
-      name: f.name,
-      size: f.size,
-      type: f.type,
-      upload_id: props.uploadId || "",
-      response: {
-        status: f.response?.status || 200,
-        filename: f.response?.body?.filename || f.name,
-      },
-    }));
+    const uploadedFiles = result.successful?.map((f) => {
+      const serverUploadId = f.response?.body?.upload_id;
+
+      return {
+        name: f.name,
+        size: f.size,
+        type: f.type,
+        upload_id: typeof serverUploadId === "string" ? serverUploadId : props.uploadId || "",
+        response: {
+          status: f.response?.status || 200,
+          filename: f.response?.body?.filename || f.name,
+        },
+      };
+    });
 
     const failedFiles = result.failed?.map((f) => ({
       name: f.name,

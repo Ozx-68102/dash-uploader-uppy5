@@ -29,7 +29,7 @@ class LocaleStringConfig(BaseModel):
 
 
 class UploadConfig(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+    model_config = ConfigDict(extra="forbid", validate_by_name=True, validate_by_alias=True)
 
     id: str = Field(default="uppy5-uploader")
     upload_url: str = Field(alias="uploadUrl")

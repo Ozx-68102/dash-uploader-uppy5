@@ -55,4 +55,5 @@ class UploadHandler:
             logger.error(traceback.format_exc())
             return abort(500, str(e))
 
-        return jsonify({"status": "ok", "filename": saved_filename})
+        saved_upload_id = upload_id if self.use_upload_id else ""
+        return jsonify({"status": "ok", "filename": saved_filename, "upload_id": saved_upload_id})
