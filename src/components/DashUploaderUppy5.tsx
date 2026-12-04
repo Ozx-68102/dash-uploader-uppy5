@@ -3,6 +3,7 @@ import Dashboard from "@uppy/react/dashboard";
 import React, {useEffect, useState} from "react";
 import Props, {TriggerStatus} from "./types/Uploader";
 import {useSetupUppyEventHandlers} from "./hooks/useSetupUppyEventHandlers";
+import {useSyncUppyCoreOptions} from "./hooks/useSyncUppyCoreOptions";
 import {useHandleClearTrigger} from "./hooks/useHandleClearTrigger";
 import {useHandleUploadTrigger} from "./hooks/useHandleUploadTrigger";
 import {useHandleRetryTrigger} from "./hooks/useHandleRetryTrigger";
@@ -26,6 +27,8 @@ const isValidSelectType = CreateStringUnionGuard(["files", "folders", "both"] as
  */
 const DashUploaderUppy5 = (props: Props) => {
   const [uppy] = useState<Uppy>(() => CreateUppyInstance(props));
+
+  useSyncUppyCoreOptions(uppy, props);
 
   useSetupUppyEventHandlers(uppy, {
     uploadId: props.uploadId,
