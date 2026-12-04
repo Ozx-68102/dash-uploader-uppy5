@@ -10,8 +10,11 @@ export const useHandleRetryTrigger = (
   onRetryStatus?: (status: TriggerStatus) => void,
 ) => {
   const onRetryStatusRef = useRef(onRetryStatus);
-  onRetryStatusRef.current = onRetryStatus;
   const lastHandledTriggerRef = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    onRetryStatusRef.current = onRetryStatus;
+  }, [onRetryStatus]);
 
   useEffect(() => {
     if (retryTrigger === undefined || retryTrigger === null || retryTrigger === 0) return;

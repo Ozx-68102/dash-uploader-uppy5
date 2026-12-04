@@ -9,8 +9,11 @@ export const useHandleCancelTrigger = (
   onCancelStatus?: (status: TriggerStatus) => void,
 ) => {
   const onCancelStatusRef = useRef(onCancelStatus);
-  onCancelStatusRef.current = onCancelStatus;
   const lastHandledTriggerRef = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    onCancelStatusRef.current = onCancelStatus;
+  }, [onCancelStatus]);
 
   useEffect(() => {
     if (cancelTrigger === undefined || cancelTrigger === null || cancelTrigger === 0) return;

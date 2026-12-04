@@ -10,8 +10,11 @@ export const useHandleUploadTrigger = (
   onUploadStatus?: (status: TriggerStatus) => void,
 ) => {
   const onUploadStatusRef = useRef(onUploadStatus);
-  onUploadStatusRef.current = onUploadStatus;
   const lastHandledTriggerRef = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    onUploadStatusRef.current = onUploadStatus;
+  }, [onUploadStatus]);
 
   useEffect(() => {
     if (uploadTrigger === undefined || uploadTrigger === null || uploadTrigger === 0) return;

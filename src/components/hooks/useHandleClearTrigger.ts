@@ -9,8 +9,11 @@ export const useHandleClearTrigger = (
   onClearStatus?: (status: TriggerStatus) => void,
 ) => {
   const onClearStatusRef = useRef(onClearStatus);
-  onClearStatusRef.current = onClearStatus;
   const lastHandledTriggerRef = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    onClearStatusRef.current = onClearStatus;
+  }, [onClearStatus]);
 
   useEffect(() => {
     if (clearTrigger === undefined || clearTrigger === null || clearTrigger === 0) return;
