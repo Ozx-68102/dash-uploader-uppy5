@@ -7,7 +7,7 @@ from pydantic_core import PydanticUndefined
 
 import dash_uploader_uppy5.settings as settings
 from dash_uploader_uppy5.build.DashUploaderUppy5 import DashUploaderUppy5
-from dash_uploader_uppy5.models import UploadConfig
+from dash_uploader_uppy5.models import LocaleStringConfig, SizeConfig, UploadConfig
 from dash_uploader_uppy5.utils import update_upload_uri
 
 _UNSET = object()
@@ -66,6 +66,13 @@ def _get_public_default(field_name: str, field_info: FieldInfo):
     return _UNSET
 
 
+# Fields whose public Upload() parameter accepts dicts in addition to model instances
+_PUBLIC_ANNOTATION_OVERRIDES = {
+    "size": SizeConfig | dict[str, int | str] | None,
+    "locale_string": LocaleStringConfig | dict[str, str] | None,
+}
+
+
 def _build_upload_signature() -> Signature:
     # Dynamically build Upload() signature from UploadConfig.model_fields
     params = []
@@ -78,7 +85,7 @@ def _build_upload_signature() -> Signature:
                 name,
                 kind,
                 default=_get_public_default(name, f),
-                annotation=f.annotation,
+                annotation=_PUBLIC_ANNOTATION_OVERRIDES.get(name, f.annotation),
             )
         )
     return Signature(params)
@@ -101,13 +108,13 @@ def Upload(
     disabled: bool | object = _UNSET,
     theme: Literal["auto", "light", "dark"] | object = _UNSET,
     note: str | None | object = _UNSET,
-    size: dict[str, int | str] | None | object = _UNSET,
+    size: SizeConfig | dict[str, int | str] | None | object = _UNSET,
     hide_progress_details: bool | object = _UNSET,
     disable_thumbnail_generator: bool | object = _UNSET,
     wait_for_thumbnails_before_upload: bool | object = _UNSET,
     show_selected_files: bool | object = _UNSET,
     single_file_full_screen: bool | object = _UNSET,
-    locale_string: dict[str, str] | None | object = _UNSET,
+    locale_string: LocaleStringConfig | dict[str, str] | None | object = _UNSET,
     file_manager_selection_type: Literal["files", "folders", "both"] | object = _UNSET,
     hide_upload_button: bool | object = _UNSET,
     hide_retry_button: bool | object = _UNSET,
@@ -156,7 +163,7 @@ def Upload(
         When it is set to ``auto``, it will respect the user’s system settings and switch automatically.
     note: str or None
         A string of text to be placed in the Dashboard UI. Defaults to None.
-    size: dict[str, int | str] or None
+    size: SizeConfig or dict[str, int | str] or None
         Size of the Dashboard. It only accepts "width" and "height".
         Defaults to {"width": "100%", "height": "100%"} so the uploader fills its parent container
         instead of Uppy's built-in 650×500px.
@@ -172,7 +179,7 @@ def Upload(
         Show the list of added files with a preview and file information. Defaults to True.
     single_file_full_screen: bool
         When only one file is selected, its preview and meta information will be centered and enlarged. Defaults to False.
-    locale_string: dict[str, str] or None
+    locale_string: LocaleStringConfig or dict[str, str] or None
         Partial Dashboard locale strings to override Uppy defaults. Defaults to None.
         Only the keys you provide are replaced; omitted keys keep Uppy defaults.
         Keys use camelCase as in Uppy (e.g. "dropPasteFiles", "browseFiles").
