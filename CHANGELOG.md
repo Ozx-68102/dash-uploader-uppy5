@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Report the server-resolved subfolder in `uploadedFiles[].upload_id`: `""` when `use_upload_id=False` in
+  `du.configurator()`, or the sanitized `upload_id` when `use_upload_id=True`; custom `UploadHandler` responses that
+  omit `upload_id` fall back to the `uploadId` prop (06fd75e2)
+- Accept `os.PathLike` for `folder` in `du.configurator()` and `UploadHandler`, and switch internal path handling from
+  `os.path` to `pathlib` (a9113d89)
+
 ## [0.3.1] - 2026-06-23
 
 ### Changed
