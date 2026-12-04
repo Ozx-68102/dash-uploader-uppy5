@@ -1,4 +1,7 @@
 import logging
+from os import PathLike
+from pathlib import Path
+from typing import cast
 
 from dash import Dash
 
@@ -11,12 +14,12 @@ logger = logging.getLogger("dash_uploader_uppy5")
 
 def configurator(
     app: Dash,
-    folder: str,
+    folder: str | PathLike[str],
     use_upload_id: bool = True,
     upload_api: str | None = None,
     upload_handler: UploadHandler | None = None,
 ) -> None:
-    settings.UPLOAD_FOLDER = folder
+    settings.UPLOAD_FOLDER = Path(folder)
     settings.app = app
 
     if upload_api is None:
@@ -31,6 +34,7 @@ def configurator(
         pathname_prefix=settings.routes_pathname_prefix, upload_api=upload_api
     )
     upload_handler = UploadHandler if upload_handler is None else upload_handler
+    upload_handler = cast(upload_handler, UploadHandler)
 
     handler_instance = upload_handler(folder=folder, use_upload_id=use_upload_id)
 

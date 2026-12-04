@@ -1,6 +1,6 @@
 import json
-import os as _os
 import sys as _sys
+from pathlib import Path as _Path
 
 import dash as _dash
 
@@ -32,15 +32,11 @@ if not hasattr(_dash, "development"):
     )
     _sys.exit(1)
 
-_basepath = _os.path.dirname(__file__)
-_filepath = _os.path.abspath(_os.path.join(_basepath, "build", "package-info.json"))
-with open(_filepath) as f:
-    package = json.load(f)
+_filepath = _Path(__file__).resolve().parent / "build" / "package-info.json"
+package = json.loads(_filepath.read_text())
 
 package_name = package["name"].replace(" ", "_").replace("-", "_")
 __version__ = package["version"]
-
-_current_path = _os.path.dirname(_os.path.abspath(__file__))
 
 _this_module = _sys.modules[__name__]
 _js_dist = [

@@ -70,6 +70,7 @@ select = [
     "RUF",  # Ruff-specific rules
     "SIM",  # flake8-simplify
     "ERA",  # eradicate
+    "PTH",  # flake8-use-pathlib
 ]
 ignore = [
     "RUF001",   # ambiguous-unicode-character-string

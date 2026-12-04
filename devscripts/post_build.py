@@ -1,8 +1,7 @@
-import os
 import shutil
 from pathlib import Path
 
-project_root = Path(__file__).resolve().parent.parent
+project_root = Path(__file__).resolve().parents[1]
 package_root = project_root / "dash_uploader_uppy5"
 build_dir = package_root / "build"
 
@@ -27,7 +26,7 @@ for file in generated_files:
 
     if src.exists():
         if dst.exists():
-            os.remove(dst)
+            dst.unlink()
         shutil.move(src, dst)
         print(f"  Moved {file}")
     else:
