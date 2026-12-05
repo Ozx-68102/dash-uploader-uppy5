@@ -5,6 +5,8 @@
 ![Downloads](https://img.shields.io/pypi/dm/dash-uploader-uppy5?style=flat-square&color=blueviolet)
 ![Static Badge](https://img.shields.io/badge/license-MIT-green)
 
+> **Archived:** `dash-uploader-uppy5` is archived at Uppy 5 (`0.4.x`) and receives no further updates. Development continues in [`dash-uploader-uppy`](https://pypi.org/project/dash-uploader-uppy/) (Uppy 6+, Dash 4.5+): `pip install dash-uploader-uppy`.
+
 A modern [Dash](https://dash.plotly.com) file uploader component powered by [Uppy 5](https://uppy.io/).
 
 ## Features

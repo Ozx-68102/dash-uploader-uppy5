@@ -14,6 +14,7 @@ authors = [
 ]
 keywords = ["dash", "plotly", "uppy", "file-upload", "react", "flask", "streaming"]
 classifiers = [
+    "Development Status :: 7 - Inactive",
     "Framework :: Dash",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.13",

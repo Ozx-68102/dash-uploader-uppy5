@@ -1,3 +1,4 @@
+import importlib
 import inspect
 from uuid import UUID
 
@@ -92,3 +93,8 @@ def test_upload_signature_and_stub_stay_in_sync() -> None:
     expected_fields = [k for k in UploadConfig.model_fields if k != "upload_url"]
     assert list(sig.parameters.keys()) == expected_fields
     assert stub_path.read_text(encoding="utf-8") == render_stub()
+
+
+def test_import_emits_future_warning() -> None:
+    with pytest.warns(FutureWarning, match=r"pip install dash-uploader-uppy"):
+        importlib.reload(du)

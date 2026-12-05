@@ -1,5 +1,6 @@
 import json
 import sys as _sys
+import warnings
 from pathlib import Path as _Path
 
 import dash as _dash
@@ -12,6 +13,13 @@ from dash_uploader_uppy5.uploadhandler import UploadHandler
 # noinspection PyUnresolvedReferences
 from .build._imports_ import *  # noqa: F403
 from .build._imports_ import __all__ as build_all
+
+warnings.warn(
+    "dash-uploader-uppy5 has moved to dash-uploader-uppy (Uppy 6+). "
+    "Switch with: pip install dash-uploader-uppy",
+    FutureWarning,
+    stacklevel=2,
+)
 
 # Defines all exposed APIs of this package.
 __all__ = [
