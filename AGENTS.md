@@ -19,6 +19,8 @@ Run from the repo root. Python goes through `uv`, Node through `pnpm`. `python` 
 
 Run the check commands before calling a task done.
 
+In a sandbox without access to the host `pnpm` store or network, do not run `pnpm install` or `pnpm run` after editing `package.json` or `pnpm-lock.yaml`: `pnpm` detects the manifest change, wipes `node_modules` and hangs retrying npm. Ask the user to run `just install` on the host first. Read-only commands like `pnpm list` and `pnpm why` still work.
+
 ## Generated files
 
 `dash_uploader_uppy5/build/` is generated and git-ignored. Never edit it. Until `just build` has run, `import dash_uploader_uppy5` fails because `DashUploaderUppy5.py` and `_imports_.py` do not exist yet, and ruff does not see those files.
