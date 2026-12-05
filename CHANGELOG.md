@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-06
+
 ### Changed
 
 - Emit a `FutureWarning` on import directing users to `dash-uploader-uppy` (Uppy 6+) and add the
