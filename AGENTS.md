@@ -65,6 +65,7 @@ Stop and ask before you:
 
 ## Git
 
+- Never run `git commit` yourself. Leave all changes in the working tree for the user to audit and commit. You may finish all edits for a task in one pass; when done, walk through each planned commit in order and state what changed (files and specific edits), why it changed and the exact commit message.
 - Commit messages: Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `style:`, `refactor:`), lowercase, no trailing period, in English.
 - Keep formatting-only changes in their own `style:` commit. Add its full hash to `.git-blame-ignore-revs`.
 - Work that changes an option, a callback or a dependency goes on a branch, not straight to `main`.
