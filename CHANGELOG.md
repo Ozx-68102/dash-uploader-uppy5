@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-05
+
 ### Added
 
 - Sync `UppyCore` props (`uploadId`, `uploadUrl`, `autoProceed`, `allowMultipleUploadBatches`, and file restrictions)
