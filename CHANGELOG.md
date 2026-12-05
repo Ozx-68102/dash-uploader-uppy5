@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Emit a `FutureWarning` on import directing users to `dash-uploader-uppy` (Uppy 6+) and add the
+  `Development Status :: 7 - Inactive` classifier (6484d1f8)
+
+### Documentation
+
+- Add an archival notice at the top of `README.md` pointing to `dash-uploader-uppy` (6484d1f8)
+
 ## [0.4.0] - 2026-12-05
 
 ### Added
