@@ -26,6 +26,7 @@ class LocaleStringConfig(BaseModel):
     drop_paste_both: str | None = Field(default=None, alias="dropPasteBoth")
     browse_files: str | None = Field(default=None, alias="browseFiles")
     browse_folders: str | None = Field(default=None, alias="browseFolders")
+    drop_hint: str | None = Field(default=None, alias="dropHint")
 
 
 class UploadConfig(BaseModel):
@@ -72,6 +73,22 @@ class UploadConfig(BaseModel):
     limit: int = Field(default=5)
     headers: dict[str, str] | None = Field(default=None)
     with_credentials: bool = Field(default=False, alias="withCredentials")
+    show_remove_button_after_complete: bool = Field(
+        default=False, alias="showRemoveButtonAfterComplete"
+    )
+    disable_informer: bool = Field(default=False, alias="disableInformer")
+    hide_progress_after_finish: bool = Field(default=False, alias="hideProgressAfterFinish")
+    thumbnail_width: int | None = Field(default=280, alias="thumbnailWidth")
+    thumbnail_height: int | None = Field(default=None, alias="thumbnailHeight")
+    thumbnail_type: Literal["image/jpeg", "image/png", "image/webp"] = Field(
+        default="image/jpeg", alias="thumbnailType"
+    )
+    show_native_photo_camera_button: bool = Field(
+        default=False, alias="showNativePhotoCameraButton"
+    )
+    show_native_video_camera_button: bool = Field(
+        default=False, alias="showNativeVideoCameraButton"
+    )
 
     @field_validator("max_file_size", "min_file_size", "max_total_file_size", mode="before")
     @classmethod
@@ -84,6 +101,15 @@ class UploadConfig(BaseModel):
         field_name = info.field_name
         if v is not None and v < 0:
             raise ValueError(f"{field_name} cannot be negative.")
+
+        return v
+
+    @field_validator("thumbnail_width", "thumbnail_height")
+    @classmethod
+    def validate_positive_int(cls, v: int | None, info: ValidationInfo) -> int | None:
+        field_name = info.field_name
+        if v is not None and v <= 0:
+            raise ValueError(f"{field_name} must be greater than 0.")
 
         return v
 

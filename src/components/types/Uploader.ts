@@ -47,6 +47,11 @@ interface LocaleStrings {
    * Label for the "browse folders" control. Used when resolving `%{browseFolders}` placeholders.
    */
   browseFolders?: string;
+
+  /**
+   * Drag-over overlay hint shown while dragging files over the Dashboard
+   */
+  dropHint?: string;
 }
 
 interface ResponseInfo {
@@ -272,6 +277,46 @@ export interface UppyDashboard {
    * This is not an official Uppy prop and may break in future Uppy versions.
    */
   hideDragOverHint?: boolean;
+
+  /**
+   * Show a remove button on each file card after its upload completes
+   */
+  showRemoveButtonAfterComplete?: boolean;
+
+  /**
+   * Disable the Informer notification bar completely
+   */
+  disableInformer?: boolean;
+
+  /**
+   * Hide the status bar progress indicator after the upload finishes
+   */
+  hideProgressAfterFinish?: boolean;
+
+  /**
+   * Width in pixels for generated thumbnails
+   */
+  thumbnailWidth?: number;
+
+  /**
+   * Height in pixels for generated thumbnails when `thumbnailWidth` is omitted
+   */
+  thumbnailHeight?: number;
+
+  /**
+   * MIME type for generated thumbnails (`"image/jpeg"`, `"image/png"`, or `"image/webp"`)
+   */
+  thumbnailType?: string;
+
+  /**
+   * Show the native photo camera button on mobile devices
+   */
+  showNativePhotoCameraButton?: boolean;
+
+  /**
+   * Show the native video camera button on mobile devices
+   */
+  showNativeVideoCameraButton?: boolean;
 }
 
 export interface UppyCallbacks {

@@ -39,6 +39,14 @@ def Upload(
     limit: int = 5,
     headers: dict[str, str] | None = None,
     with_credentials: bool = False,
+    show_remove_button_after_complete: bool = False,
+    disable_informer: bool = False,
+    hide_progress_after_finish: bool = False,
+    thumbnail_width: int | None = 280,
+    thumbnail_height: int | None = None,
+    thumbnail_type: Literal["image/jpeg", "image/png", "image/webp"] = "image/jpeg",
+    show_native_photo_camera_button: bool = False,
+    show_native_video_camera_button: bool = False,
 ) -> DashUploaderUppy5:
     """
     A dash-uploader-uppy5 component.
@@ -135,6 +143,25 @@ def Upload(
     with_credentials: bool
         Send cookies and authorization headers on cross-origin upload requests.
         Defaults to False.
+    show_remove_button_after_complete: bool
+        Show a remove button on each file card after its upload completes. Defaults to False.
+    disable_informer: bool
+        Disable the Dashboard Informer notification bar completely. Defaults to False.
+    hide_progress_after_finish: bool
+        Hide the status bar progress indicator after the upload finishes. Defaults to False.
+    thumbnail_width: int or None
+        Width in pixels for generated thumbnails when ``disable_thumbnail_generator=False``
+        (``None`` defers to ``thumbnail_height``). Defaults to 280.
+    thumbnail_height: int or None
+        Height in pixels for generated thumbnails when ``disable_thumbnail_generator=False``
+        and ``thumbnail_width=None``. Defaults to None.
+    thumbnail_type: Literal["image/jpeg", "image/png", "image/webp"]
+        MIME type for generated thumbnails when ``disable_thumbnail_generator=False``.
+        Defaults to "image/jpeg".
+    show_native_photo_camera_button: bool
+        Show a button on mobile devices to open the native photo camera. Defaults to False.
+    show_native_video_camera_button: bool
+        Show a button on mobile devices to open the native video camera. Defaults to False.
 
     Returns
     -------
