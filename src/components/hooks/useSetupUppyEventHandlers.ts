@@ -1,5 +1,13 @@
+import {useEffect, useRef} from "react";
 import {useUppyEvent} from "@uppy/react";
 import Uppy, {UppyFile} from "@uppy/core";
+
+interface RejectedFileEntry {
+  name: string | null;
+  size: number | null;
+  type: string | null;
+  error: string;
+}
 
 const resolveLastModifiedSeconds = (file: UppyFile<any, any>): number | null => {
   const fromMeta = file.meta?.lastModified;
@@ -28,6 +36,42 @@ export const useSetupUppyEventHandlers = (
     autoClearOnComplete?: boolean;
   },
 ) => {
+  const mountedRef = useRef(true);
+  const pendingRejectedRef = useRef<RejectedFileEntry[]>([]);
+  const flushScheduledRef = useRef(false);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      pendingRejectedRef.current = [];
+      flushScheduledRef.current = false;
+    };
+  }, []);
+
+  useUppyEvent(uppy, "restriction-failed", (file, error) => {
+    if (!props.setProps) return;
+
+    pendingRejectedRef.current.push({
+      name: file?.name ?? null,
+      size: typeof file?.size === "number" ? file.size : null,
+      type: file?.type || null,
+      error: error?.message || "Restriction failed",
+    });
+
+    if (!flushScheduledRef.current) {
+      flushScheduledRef.current = true;
+      queueMicrotask(() => {
+        flushScheduledRef.current = false;
+        if (!mountedRef.current || !props.setProps) return;
+        const rejectedFiles = pendingRejectedRef.current.splice(0);
+        if (rejectedFiles.length > 0) {
+          props.setProps({rejectedFiles});
+        }
+      });
+    }
+  });
+
   useUppyEvent(uppy, "upload", () => {
     if (!props.setProps) return;
 

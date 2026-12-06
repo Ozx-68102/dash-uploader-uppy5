@@ -342,6 +342,16 @@ export interface UppyCallbacks {
   }>;
 
   /**
+   * List of files rejected by client-side restrictions
+   */
+  rejectedFiles?: Array<{
+    name: string | null;
+    size: number | null;
+    type: string | null;
+    error: string;
+  }>;
+
+  /**
    * True when starting upload, False when completed (regardless of success or failure)
    */
   isUploading?: boolean;
