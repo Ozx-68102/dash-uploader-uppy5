@@ -11,6 +11,7 @@ import {useHandleCancelTrigger} from "./hooks/useHandleCancelTrigger";
 import createUppyInstance from "./utils/createUppy";
 import createStringUnionGuard from "./utils/createStringUnionGuard";
 import buildLocaleString from "./utils/buildLocaleString";
+import {ensureDashboardLayoutStyle} from "./utils/dashboardLayoutStyle";
 import {
   acquireHideDragOverHintStyle,
   releaseHideDragOverHintStyle,
@@ -73,6 +74,10 @@ const DashUploaderUppy5 = (props: Props) => {
   );
 
   useEffect(() => {
+    ensureDashboardLayoutStyle();
+  }, []);
+
+  useEffect(() => {
     const uploaderId = props.id;
     if (!props.hideDragOverHint || !uploaderId) return;
 
@@ -87,13 +92,17 @@ const DashUploaderUppy5 = (props: Props) => {
     <Dashboard
       id={props.id}
       uppy={uppy}
+      style={{
+        width: props.size?.width ?? "100%",
+        height: props.size?.height ?? "100%",
+      }}
 
       disabled={props.disabled}
       theme={isValidTheme(props.theme) ? props.theme : undefined}
       note={props.note}
 
-      width={props.size?.width}
-      height={props.size?.height}
+      width="100%"
+      height="100%"
 
       locale={buildLocaleString(props.localeString)}
 
