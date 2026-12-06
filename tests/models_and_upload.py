@@ -17,6 +17,10 @@ def test_upload_config_defaults_and_mb_conversion() -> None:
     assert cfg.max_total_file_size is None
     assert cfg.max_number_of_files == 1
     assert cfg.size == SizeConfig(width="100%", height="100%")
+    assert cfg.timeout == 30_000
+    assert cfg.limit == 5
+    assert cfg.headers is None
+    assert cfg.with_credentials is False
 
     sized = UploadConfig(
         upload_url="/api/uppy5-uploader",
@@ -33,8 +37,12 @@ def test_upload_config_defaults_and_mb_conversion() -> None:
 
 
 def test_upload_config_accepts_snake_case_and_camel_case() -> None:
-    from_snake = UploadConfig(upload_url="/api", auto_proceed=True, max_file_size=10)
-    from_camel = UploadConfig(uploadUrl="/api", autoProceed=True, maxFileSize=10)
+    from_snake = UploadConfig(
+        upload_url="/api", auto_proceed=True, max_file_size=10, with_credentials=True
+    )
+    from_camel = UploadConfig(
+        uploadUrl="/api", autoProceed=True, maxFileSize=10, withCredentials=True
+    )
     assert from_snake.model_dump(by_alias=True) == from_camel.model_dump(by_alias=True)
 
 
@@ -43,6 +51,9 @@ def test_upload_config_accepts_snake_case_and_camel_case() -> None:
     [
         {"uploadUrl": "/api", "max_number_of_files": -1},
         {"uploadUrl": "/api", "min_number_of_files": -2},
+        {"uploadUrl": "/api", "timeout": -1},
+        {"uploadUrl": "/api", "limit": -1},
+        {"uploadUrl": "/api", "headers": {"X-Token": 123}},
         {"uploadUrl": "/api", "max_number_of_files": 1, "min_number_of_files": 3},
         {"uploadUrl": "/api", "unknown_option": True},
         {"uploadUrl": "/api", "size": {"invalid_key": 100}},
@@ -92,3 +103,17 @@ def test_upload_signature_and_stub_stay_in_sync() -> None:
     expected_fields = [k for k in UploadConfig.model_fields if k != "upload_url"]
     assert list(sig.parameters.keys()) == expected_fields
     assert stub_path.read_text(encoding="utf-8") == render_stub()
+
+
+def test_xhr_upload_options_passed_to_component() -> None:
+    comp = du.Upload(
+        timeout=0,
+        limit=2,
+        headers={"Authorization": "Bearer secret", "X-CSRF-Token": "abc"},
+        with_credentials=True,
+    )
+    props = vars(comp)
+    assert props["timeout"] == 0
+    assert props["limit"] == 2
+    assert props["headers"] == {"Authorization": "Bearer secret", "X-CSRF-Token": "abc"}
+    assert props["withCredentials"] is True
