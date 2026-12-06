@@ -42,10 +42,10 @@
     "webpack-cli": "^6.0.1"
   },
   "dependencies": {
-    "@uppy/core": "^5.2.0",
-    "@uppy/dashboard": "^5.1.1",
-    "@uppy/react": "^5.2.0",
-    "@uppy/xhr-upload": "^5.2.0"
+    "@uppy/core": "^6.3.2",
+    "@uppy/dashboard": "^6.0.3",
+    "@uppy/react": "^6.1.1",
+    "@uppy/xhr-upload": "^6.0.1"
   },
   "peerDependencies": {
     "react": "^18.3.1",
