@@ -120,13 +120,21 @@ if __name__ == '__main__':
 | `limit`                             | int                                 | 5                                     | Maximum number of concurrent file uploads (`0` for no limit). Applied when the component mounts.                                                                                                                                                                                                                       |
 | `headers`                           | dict[str, str]                      | None                                  | Custom HTTP headers sent with each upload request.                                                                                                                                                                                                                                                                     |
 | `with_credentials`                  | bool                                | False                                 | Send cookies and authorization headers on cross-origin upload requests.                                                                                                                                                                                                                                                |
+| `show_remove_button_after_complete` | bool                                | False                                 | Show a remove button on each file card after its upload completes.                                                                                                                                                                                                                                                     |
+| `disable_informer`                  | bool                                | False                                 | Disable the Dashboard Informer notification bar completely.                                                                                                                                                                                                                                                            |
+| `hide_progress_after_finish`        | bool                                | False                                 | Hide the status bar progress indicator after the upload finishes.                                                                                                                                                                                                                                                      |
+| `thumbnail_width`                   | int \| None                         | 280                                   | Width in pixels for generated thumbnails when `disable_thumbnail_generator=False` (`None` defers to `thumbnail_height`).                                                                                                                                                                                               |
+| `thumbnail_height`                  | int \| None                         | None                                  | Height in pixels for generated thumbnails when `disable_thumbnail_generator=False` and `thumbnail_width=None`.                                                                                                                                                                                                         |
+| `thumbnail_type`                    | Literal["image/jpeg", "image/png", "image/webp"] | "image/jpeg"             | MIME type for generated thumbnails when `disable_thumbnail_generator=False`.                                                                                                                                                                                                                                           |
+| `show_native_photo_camera_button`   | bool                                | False                                 | Show a button on mobile devices to open the native photo camera.                                                                                                                                                                                                                                                       |
+| `show_native_video_camera_button`   | bool                                | False                                 | Show a button on mobile devices to open the native video camera.                                                                                                                                                                                                                                                       |
 
 ### About `locale_string`
 
 `locale_string` lets you override a **subset** of Uppy Dashboard drop/paste and browse labels from Python. Keys you omit
 keep Uppy’s built-in English defaults; only the keys you pass are replaced.
 
-This component exposes five string keys (camelCase,
+This component exposes six string keys (camelCase,
 matching [Uppy Dashboard locale](https://uppy.io/docs/dashboard/#locale)):
 
 | Key                | Uppy default                                          |
@@ -136,6 +144,7 @@ matching [Uppy Dashboard locale](https://uppy.io/docs/dashboard/#locale)):
 | `dropPasteBoth`    | `Drop files here, %{browseFiles} or %{browseFolders}` |
 | `browseFiles`      | `browse files`                                        |
 | `browseFolders`    | `browse folders`                                      |
+| `dropHint`         | `Drop your files here`                                |
 
 #### Placeholders
 
