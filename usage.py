@@ -54,7 +54,7 @@ app.layout = html.Div(
     prevent_initial_call=True,
 )
 def on_file_upload_complete(
-    uploaded_files: list[dict[str, str | int | dict[str, str | int]]],
+    uploaded_files: list[dict[str, str | int | float | None | dict[str, str | int]]],
     failed_files: list[dict[str, str]],
 ):
     print(f"File upload complete triggered ! Success: {uploaded_files}, Failed: {failed_files}")

@@ -30,6 +30,17 @@ const createUppy = (props: UppyCore) => {
 
   uppy.setMeta({uploadId});
 
+  uppy.on("file-added", (file) => {
+    if (
+      !file.isRemote &&
+      file.data instanceof File &&
+      Number.isFinite(file.data.lastModified) &&
+      file.data.lastModified >= 0
+    ) {
+      uppy.setFileMeta(file.id, {lastModified: Math.trunc(file.data.lastModified)});
+    }
+  });
+
   uppy.use(XHRUpload, {
     endpoint,
     fieldName: "file",

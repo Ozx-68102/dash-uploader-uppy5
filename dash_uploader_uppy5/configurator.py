@@ -1,3 +1,4 @@
+from inspect import Parameter, signature
 from os import PathLike
 from pathlib import Path
 
@@ -8,12 +9,35 @@ from dash_uploader_uppy5.uploadhandler import UploadHandler
 from dash_uploader_uppy5.utils import update_upload_uri
 
 
+def _instantiate_handler(
+    handler_cls: type[UploadHandler],
+    folder: str | PathLike[str],
+    use_upload_id: bool,
+    preserve_last_modified: bool,
+) -> UploadHandler:
+    params = signature(handler_cls).parameters
+    accepts_preserve = "preserve_last_modified" in params or any(
+        p.kind is Parameter.VAR_KEYWORD for p in params.values()
+    )
+    if accepts_preserve:
+        return handler_cls(
+            folder=folder,
+            use_upload_id=use_upload_id,
+            preserve_last_modified=preserve_last_modified,
+        )
+
+    instance = handler_cls(folder=folder, use_upload_id=use_upload_id)
+    instance.preserve_last_modified = preserve_last_modified
+    return instance
+
+
 def configurator(
     app: Dash,
     folder: str | PathLike[str],
     use_upload_id: bool = True,
     upload_api: str | None = None,
     upload_handler: type[UploadHandler] | None = None,
+    preserve_last_modified: bool = True,
 ) -> None:
     settings.UPLOAD_FOLDER = Path(folder)
     settings.app = app
@@ -29,8 +53,13 @@ def configurator(
     upload_api = update_upload_uri(
         pathname_prefix=settings.routes_pathname_prefix, upload_api=upload_api
     )
-    upload_handler = UploadHandler if upload_handler is None else upload_handler
-    handler_instance = upload_handler(folder=folder, use_upload_id=use_upload_id)
+    handler_cls = UploadHandler if upload_handler is None else upload_handler
+    handler_instance = _instantiate_handler(
+        handler_cls=handler_cls,
+        folder=folder,
+        use_upload_id=use_upload_id,
+        preserve_last_modified=preserve_last_modified,
+    )
 
     app.server.add_url_rule(
         rule=upload_api,

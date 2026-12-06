@@ -1,5 +1,15 @@
 import {useUppyEvent} from "@uppy/react";
-import Uppy from "@uppy/core";
+import Uppy, {UppyFile} from "@uppy/core";
+
+const resolveLastModifiedSeconds = (file: UppyFile<any, any>): number | null => {
+  const fromMeta = file.meta?.lastModified;
+  const fromData = !file.isRemote && file.data instanceof File ? file.data.lastModified : undefined;
+  const rawMs = typeof fromMeta === "number" ? fromMeta : fromData;
+  if (typeof rawMs !== "number" || !Number.isFinite(rawMs) || rawMs < 0) {
+    return null;
+  }
+  return Math.trunc(rawMs) / 1000;
+};
 
 export const useSetupUppyEventHandlers = (
   uppy: Uppy,
@@ -25,6 +35,7 @@ export const useSetupUppyEventHandlers = (
         name: f.name,
         size: f.size,
         type: f.type,
+        last_modified: resolveLastModifiedSeconds(f),
         upload_id: typeof serverUploadId === "string" ? serverUploadId : props.uploadId || "",
         response: {
           status: f.response?.status || 200,
