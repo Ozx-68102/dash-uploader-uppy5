@@ -36,7 +36,7 @@ du.configurator(app, folder='uploads')
 
 app.layout = html.Div([
     html.H1('Dash Application'),
-    du.Upload(
+    du.UploadLite(
         id='uploader',
         max_file_size=1024,  # in Megabyte, 1GB
         allowed_file_types=['.csv'],
@@ -86,108 +86,176 @@ if __name__ == '__main__':
 
 ## API Parameters
 
-| Prop                                | Type in Python                      | Default                               | Description                                                                                                                                                                                                                                                                                                           |
-|-------------------------------------|-------------------------------------|---------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `id`                                | str                                 | "uppy5-uploader"                      | The id of this component.                                                                                                                                                                                                                                                                                             |
-| `upload_url`                        | str                                 | (Auto)                                | The API endpoint (configured by `du.configurator`)                                                                                                                                                                                                                                                                    |
-| `allow_multiple_upload_batches`     | bool                                | True                                  | Whether to allow several upload batches. Defaults to True.                                                                                                                                                                                                                                                            |
-| `allowed_file_types`                | list[str]                           | None                                  | Wildcards ["image/*"], or exact MIME types ["image/jpeg"], or file extensions [".jpg"].                                                                                                                                                                                                                               |
-| `auto_proceed`                      | bool                                | False                                 | If True, uploads start as soon as files are added. Incompatible with `uploadTrigger` (returns error via `uploadStatus`).                                                                                                                                                                                              |
-| `max_file_size`                     | int                                 | 1024                                  | Maximum file size in **Megabytes** for each individual file.                                                                                                                                                                                                                                                          |
-| `min_file_size`                     | int                                 | None                                  | Minimum file size in **Megabytes** for each individual file.                                                                                                                                                                                                                                                          |
-| `max_total_file_size`               | int                                 | None                                  | Maximum file size in **Megabytes** for all the files that can be selected for upload.                                                                                                                                                                                                                                 |
-| `max_number_of_files`               | int                                 | 1                                     | Total number of files that can be selected.                                                                                                                                                                                                                                                                           |
-| `min_number_of_files`               | int                                 | None                                  | Minimum number of files that must be selected before the upload.                                                                                                                                                                                                                                                      |
-| `upload_id`                         | str                                 | str(uuid.uuid4())                     | Custom upload session identifier (UUID by default). Affects subfolder creation via `use_upload_id` in `du.configurator()`.                                                                                                                                                                                            |
-| `disabled`                          | bool                                | False                                 | Enabling this option makes the Dashboard grayed-out and non-interactive.                                                                                                                                                                                                                                              |
-| `theme`                             | Literal["auto", "light", "dark"]    | "auto"                                | Light or dark theme for the Dashboard. When it is set to `auto`, it will respect the user’s system settings and switch automatically.                                                                                                                                                                                 |
-| `note`                              | str                                 | None                                  | A string of text to be placed in the Dashboard UI.                                                                                                                                                                                                                                                                    |
-| `size`                              | dict[str, int \| str] \| SizeConfig   | None                                  | Size of the Dashboard. Accepts `"width"` and `"height"`. `None` means `{"width": "100%", "height": "100%"}`, which fills the parent container instead of Uppy's built-in 650×500px. Use int for pixels, or a CSS length string (`"100%"`, `"75px"`, `"50vw"`, `"10rem"`, etc.). Examples: `{"width": 500, "height": 300}`, `{"width": "100%", "height": "75px"}`. |
-| `hide_progress_details`             | bool                                | False                                 | Show or hide progress details in the status bar.                                                                                                                                                                                                                                                                      |
-| `disable_thumbnail_generator`       | bool                                | True                                  | Disable the thumbnail generator completely.                                                                                                                                                                                                                                                                           |
-| `disable_done_button`               | bool                                | False                                 | Disable the Dashboard Done button.                                                                                                                                                                                                                                                                                    |
-| `disable_status_bar`                | bool                                | False                                 | Disable the status bar completely.                                                                                                                                                                                                                                                                                    |
-| `wait_for_thumbnails_before_upload` | bool                                | False                                 | Whether to wait for all thumbnails to be ready before starting the upload.                                                                                                                                                                                                                                            |
-| `show_selected_files`               | bool                                | True                                  | Show the list of added files with a preview and file information.                                                                                                                                                                                                                                                     |
-| `single_file_full_screen`           | bool                                | False                                 | When only one file is selected, its preview and meta information will be centered and enlarged.                                                                                                                                                                                                                       |
-| `locale_string`                     | dict[str, str] \| LocaleStringConfig  | None                                  | Partial Dashboard locale strings. Only provided keys override Uppy defaults; omitted keys keep built-in text. Keys use camelCase (e.g. `"dropPasteFiles"`, `"browseFiles"`). Example: `{"dropPasteFiles": "Drop your files here"}`.                                                                                   |
-| `file_manager_selection_type`       | Literal["files", "folders", "both"] | "files"                               | Configure the type of selections allowed when browsing your file system via the file manager selection window.                                                                                                                                                                                                        |
-| `hide_upload_button`                | bool                                | False                                 | Show or hide the upload button. Typically paired with a custom upload button using `uploadTrigger`. Only effective when `auto_proceed=False`.                                                                                                                                                                         |
-| `hide_retry_button`                 | bool                                | False                                 | Hide the retry button in the status bar and on each individual file. Typically paired with a custom retry button using `retryTrigger`. Hiding the button does not make `retryTrigger` work when `auto_clear_on_complete=True` (that combination returns error).                                                       |
-| `hide_cancel_button`                | bool                                | False                                 | Hide the cancel button in the status bar and on each individual file. Typically paired with a custom cancel button using `cancelTrigger`.                                                                                                                                                                             |
-| `hide_drag_over_hint`               | bool                                | False                                 | **EXPERIMENTAL**: Hide the drag-over upward arrow hint animation (the blue dashed box with ↑ icon). Not an official Uppy feature and may break on future Uppy updates. Implemented by dynamically injecting a `<style>` rule via `useEffect`.                                                                         |
-| `auto_clear_on_complete`            | bool                                | False                                 | Automatically clear all files when an upload batch completes. `uploadedFiles` / `failedFiles` are reported before the UI resets. Cannot be used with Dashboard retry or `retryTrigger`.                                                                                                                               |
-| `timeout`                           | int                                 | 30000                                 | Upload stall timeout in milliseconds (`0` disables timeout).                                                                                                                                                                                                                                                           |
-| `limit`                             | int                                 | 5                                     | Maximum number of concurrent file uploads (`0` for no limit). Applied when the component mounts.                                                                                                                                                                                                                       |
-| `headers`                           | dict[str, str]                      | None                                  | Custom HTTP headers sent with each upload request.                                                                                                                                                                                                                                                                     |
-| `with_credentials`                  | bool                                | False                                 | Send cookies and authorization headers on cross-origin upload requests.                                                                                                                                                                                                                                                |
-| `show_remove_button_after_complete` | bool                                | False                                 | Show a remove button on each file card after its upload completes.                                                                                                                                                                                                                                                     |
-| `disable_informer`                  | bool                                | False                                 | Disable the Dashboard Informer notification bar completely.                                                                                                                                                                                                                                                            |
-| `hide_progress_after_finish`        | bool                                | False                                 | Hide the status bar progress indicator after the upload finishes.                                                                                                                                                                                                                                                      |
-| `thumbnail_width`                   | int \| None                         | 280                                   | Width in pixels for generated thumbnails when `disable_thumbnail_generator=False` (`None` defers to `thumbnail_height`).                                                                                                                                                                                               |
-| `thumbnail_height`                  | int \| None                         | None                                  | Height in pixels for generated thumbnails when `disable_thumbnail_generator=False` and `thumbnail_width=None`.                                                                                                                                                                                                         |
-| `thumbnail_type`                    | Literal["image/jpeg", "image/png", "image/webp"] | "image/jpeg"             | MIME type for generated thumbnails when `disable_thumbnail_generator=False`.                                                                                                                                                                                                                                           |
-| `show_native_photo_camera_button`   | bool                                | False                                 | Show a button on mobile devices to open the native photo camera.                                                                                                                                                                                                                                                       |
-| `show_native_video_camera_button`   | bool                                | False                                 | Show a button on mobile devices to open the native video camera.                                                                                                                                                                                                                                                       |
+`du.UploadLite` exposes common options directly for everyday setups. `du.Upload` groups full Uppy controls into modular config blocks (`restrictions`, `request`, `thumbnail`, `status_bar`, `dashboard`, `locale`), accepting either a Pydantic `*Config` instance or a `dict`. Both functions render the same Uppy `Dashboard`, share identical defaults, and support the same callback and trigger properties.
 
-### About `locale_string`
+### `du.UploadLite`
 
-`locale_string` lets you override a **subset** of Uppy Dashboard drop/paste and browse labels from Python. Keys you omit
-keep Uppy’s built-in English defaults; only the keys you pass are replaced.
+| Parameter             | Type in Python                                  | Default                 | Description                                                                                                                |
+|-----------------------|-------------------------------------------------|-------------------------|----------------------------------------------------------------------------------------------------------------------------|
+| `id`                  | `str`                                           | `"uppy5-uploader-lite"` | Component ID used in Dash callbacks.                                                                                       |
+| `upload_id`           | `str \| None`                                   | `None` (UUID4)          | Custom upload session identifier. Used as the subfolder name when `use_upload_id=True` in `du.configurator()`.             |
+| `max_file_size`       | `int \| None`                                   | `1024`                  | Maximum file size in **Megabytes** per file (`None` for no limit).                                                         |
+| `max_number_of_files` | `int \| None`                                   | `1`                     | Maximum number of files that can be selected (`None` for no limit).                                                        |
+| `allowed_file_types`  | `list[str] \| None`                             | `None`                  | Wildcards (`["image/*"]`), exact MIME types (`["image/jpeg"]`), or extensions (`[".csv"]`).                                |
+| `selection_type`      | `Literal["files", "folders", "both"]`           | `"files"`               | File manager selection mode when browsing local files.                                                                     |
+| `auto_proceed`        | `bool`                                          | `False`                 | Start uploading as soon as files are added. Incompatible with `uploadTrigger` (returns error via `uploadStatus`).          |
+| `size`                | `SizeConfig \| SizeDict \| None`                | `None`                  | Dashboard dimensions (`width`, `height`). `None` expands to `{"width": "100%", "height": "100%"}` to fill the container.   |
+| `theme`               | `Literal["auto", "light", "dark"]`              | `"auto"`                | Dashboard color theme (`"auto"` follows system preference).                                                                |
+| `note`                | `str \| None`                                   | `None`                  | Helper text displayed inside the Dashboard UI.                                                                             |
+| `disabled`            | `bool`                                          | `False`                 | Gray out the Dashboard and disable user interaction.                                                                       |
+| `locale`              | `LocaleStringConfig \| LocaleStringDict \| None`| `None`                  | Partial Dashboard label overrides. Omitted keys keep Uppy defaults.                                                        |
 
-This component exposes six string keys (camelCase,
-matching [Uppy Dashboard locale](https://uppy.io/docs/dashboard/#locale)):
+### `du.Upload`
 
-| Key                | Uppy default                                          |
-|--------------------|-------------------------------------------------------|
-| `dropPasteFiles`   | `Drop files here or %{browseFiles}`                   |
-| `dropPasteFolders` | `Drop files here or %{browseFolders}`                 |
-| `dropPasteBoth`    | `Drop files here, %{browseFiles} or %{browseFolders}` |
-| `browseFiles`      | `browse files`                                        |
-| `browseFolders`    | `browse folders`                                      |
-| `dropHint`         | `Drop your files here`                                |
+```python
+du.Upload(
+    id="uploader",
+    auto_proceed=False,
+    restrictions=du.RestrictionsConfig(max_file_size=500, max_number_of_files=5),
+    request=du.RequestConfig(timeout=60_000, headers={"X-CSRF-Token": token}),
+    thumbnail=True,
+    status_bar=du.StatusBarConfig(hide_progress_after_finish=True),
+    dashboard=du.DashboardConfig(selection_type="both", show_remove_button_after_complete=True),
+)
+```
+
+| Parameter                       | Type in Python                                   | Default            | Description                                                                                                                                      |
+|---------------------------------|--------------------------------------------------|--------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|
+| `id`                            | `str`                                            | `"uppy5-uploader"` | Component ID used in Dash callbacks.                                                                                                             |
+| `upload_id`                     | `str \| None`                                    | `None` (UUID4)     | Custom upload session identifier. Affects subfolder creation via `use_upload_id` in `du.configurator()`.                                         |
+| `auto_proceed`                  | `bool`                                           | `False`            | Start uploading as soon as files are added. Incompatible with `uploadTrigger` and `hide_upload_button=True`.                                     |
+| `auto_clear_on_complete`        | `bool`                                           | `False`            | Clear all files when an upload batch completes, after reporting `uploadedFiles` and `failedFiles`. Incompatible with retry and per-file remove.  |
+| `allow_multiple_upload_batches` | `bool`                                           | `True`             | Allow selecting and uploading additional batches after one finishes.                                                                             |
+| `disabled`                      | `bool`                                           | `False`            | Gray out the Dashboard and disable user interaction.                                                                                             |
+| `theme`                         | `Literal["auto", "light", "dark"]`               | `"auto"`           | Dashboard color theme (`"auto"` follows system preference).                                                                                      |
+| `size`                          | `SizeConfig \| SizeDict \| None`                 | `None`             | Dashboard dimensions (`width`, `height`). `None` expands to `{"width": "100%", "height": "100%"}` (accepts `int` pixels or CSS length strings).  |
+| `restrictions`                  | `RestrictionsConfig \| RestrictionsDict \| None` | `None`             | Client-side file size, count, and type rules. `None` uses `RestrictionsConfig()` defaults (`1024` MB max size, `1` file).                        |
+| `request`                       | `RequestConfig \| RequestDict \| None`           | `None`             | XHRUpload timeout, concurrency limit, custom headers, and credentials. `None` uses `RequestConfig()` defaults.                                   |
+| `thumbnail`                     | `bool \| ThumbnailConfig \| ThumbnailDict`       | `False`            | `False` disables thumbnail generation, `True` enables default 280px JPEG thumbnails, or pass `ThumbnailConfig` / `dict` to customize.            |
+| `status_bar`                    | `bool \| StatusBarConfig \| StatusBarDict`       | `True`             | `False` disables the status bar completely, `True` enables defaults, or pass `StatusBarConfig` / `dict` to customize status bar controls.        |
+| `dashboard`                     | `DashboardConfig \| DashboardDict \| None`       | `None`             | Selection mode, mobile camera buttons, file list options, retry/cancel buttons, note, Informer, and drag-over hint.                              |
+| `locale`                        | `LocaleStringConfig \| LocaleStringDict \| None` | `None`             | Partial Dashboard label overrides.                                                                                                               |
+
+### Config Blocks
+
+#### `du.RestrictionsConfig`
+
+All size fields are positive integers in **Megabytes** (`None` removes the limit).
+
+| Field                 | Type                | Default | Description                                                                          |
+|-----------------------|---------------------|---------|--------------------------------------------------------------------------------------|
+| `max_file_size`       | `int \| None`       | `1024`  | Maximum size in MB for each individual file.                                         |
+| `min_file_size`       | `int \| None`       | `None`  | Minimum size in MB for each individual file.                                         |
+| `max_total_file_size` | `int \| None`       | `None`  | Maximum combined size in MB across all selected files.                               |
+| `max_number_of_files` | `int \| None`       | `1`     | Maximum number of files that can be selected.                                        |
+| `min_number_of_files` | `int \| None`       | `None`  | Minimum number of files required before starting upload.                             |
+| `allowed_file_types`  | `list[str] \| None` | `None`  | Non-empty list of MIME wildcards (`"image/*"`), MIME types, or extensions (`".jpg"`).|
+
+#### `du.RequestConfig`
+
+| Field              | Type                      | Default | Description                                                                         |
+|--------------------|---------------------------|---------|-------------------------------------------------------------------------------------|
+| `timeout`          | `int`                     | `30000` | Upload stall timeout in milliseconds (`0` disables timeout).                        |
+| `limit`            | `int`                     | `5`     | Maximum concurrent file uploads (`0` for no limit). Applied when component mounts.  |
+| `headers`          | `dict[str, str] \| None`  | `None`  | Custom HTTP headers sent with each upload request.                                  |
+| `with_credentials` | `bool`                    | `False` | Send cookies and authorization headers on cross-origin upload requests.             |
+
+#### `du.ThumbnailConfig`
+
+Pass to `thumbnail=...` on `du.Upload` (requires `show_selected_files=True`). Uppy scales thumbnails proportionally from a single dimension: passing `height` alone clears the default `width=280`, while setting both `width` and `height` raises `ValidationError`.
+
+| Field                | Type                                              | Default        | Description                                                             |
+|----------------------|---------------------------------------------------|----------------|-------------------------------------------------------------------------|
+| `width`              | `int \| None`                                     | `280`          | Target thumbnail width in pixels (`> 0`, or `None` to scale by height). |
+| `height`             | `int \| None`                                     | `None`         | Target thumbnail height in pixels (`> 0`).                              |
+| `type`               | `Literal["image/jpeg", "image/png", "image/webp"]`| `"image/jpeg"` | Output MIME type for generated thumbnails.                              |
+| `wait_before_upload` | `bool`                                            | `False`        | Wait for all thumbnails to finish generating before starting upload.    |
+
+#### `du.StatusBarConfig`
+
+Pass to `status_bar=...` on `du.Upload`. To disable the status bar completely, pass `status_bar=False`.
+
+| Field                        | Type   | Default | Description                                                                                            |
+|------------------------------|--------|---------|--------------------------------------------------------------------------------------------------------|
+| `hide_upload_button`         | `bool` | `False` | Hide the status bar upload button (pair with `uploadTrigger` when `auto_proceed=False`).               |
+| `hide_progress_details`      | `bool` | `False` | Hide detailed byte counts and ETA in the status bar.                                                   |
+| `hide_progress_after_finish` | `bool` | `False` | Hide the status bar progress indicator once the upload finishes.                                       |
+| `disable_done_button`        | `bool` | `False` | Hide the Done button after upload completes.                                                           |
+
+#### `du.DashboardConfig`
+
+| Field                              | Type                                    | Default   | Description                                                                                                                  |
+|------------------------------------|-----------------------------------------|-----------|------------------------------------------------------------------------------------------------------------------------------|
+| `selection_type`                   | `Literal["files", "folders", "both"]`   | `"files"` | Selection mode when browsing local files via the system file picker.                                                         |
+| `native_camera`                    | `Literal["photo", "video", "both"] \| None` | `None` | Show mobile native camera button(s) for photos, video, or both.                                                              |
+| `show_selected_files`              | `bool`                                  | `True`    | Render the selected file list with previews and file metadata.                                                               |
+| `single_file_full_screen`          | `bool`                                  | `False`   | Center and enlarge the preview when a single file is selected (requires `show_selected_files=True`).                         |
+| `show_remove_button_after_complete`| `bool`                                  | `False`   | Keep a remove button on each file card after upload completes (requires `show_selected_files=True` and `auto_clear_on_complete=False`). |
+| `hide_retry_button`                | `bool`                                  | `False`   | Hide retry buttons in the status bar and on individual file cards (pair with `retryTrigger`).                                |
+| `hide_cancel_button`               | `bool`                                  | `False`   | Hide cancel buttons in the status bar and on individual file cards (pair with `cancelTrigger`).                              |
+| `note`                             | `str \| None`                           | `None`    | Helper text displayed inside the Dashboard UI.                                                                               |
+| `disable_informer`                 | `bool`                                  | `False`   | Disable the built-in Informer toast bar completely.                                                                          |
+| `hide_drag_over_hint`              | `bool`                                  | `False`   | **EXPERIMENTAL**: Hide the drag-over dashed border and upward arrow animation via injected `<style>` rules.                  |
+
+#### `du.SizeConfig`
+
+| Field    | Type         | Default  | Description                                                                       |
+|----------|--------------|----------|-----------------------------------------------------------------------------------|
+| `width`  | `int \| str` | `"100%"` | Container width in pixels (`500`) or CSS length (`"100%"`, `"50vw"`, `"20rem"`).  |
+| `height` | `int \| str` | `"100%"` | Container height in pixels (`300`) or CSS length (`"100%"`, `"75px"`, `"50vh"`).  |
+
+### About `locale` (`du.LocaleStringConfig`)
+
+`locale` overrides a subset of Uppy Dashboard drop/paste and browse labels from Python. Keys you omit keep Uppy's built-in English defaults. Both Python `snake_case` field names and Uppy `camelCase` keys are accepted:
+
+| Field (`snake_case`) | Uppy alias (`camelCase`) | Uppy default                                          |
+|----------------------|--------------------------|-------------------------------------------------------|
+| `drop_paste_files`   | `dropPasteFiles`         | `Drop files here or %{browseFiles}`                   |
+| `drop_paste_folders` | `dropPasteFolders`       | `Drop files here or %{browseFolders}`                 |
+| `drop_paste_both`    | `dropPasteBoth`          | `Drop files here, %{browseFiles} or %{browseFolders}` |
+| `browse_files`       | `browseFiles`            | `browse files`                                        |
+| `browse_folders`     | `browseFolders`          | `browse folders`                                      |
+| `drop_hint`          | `dropHint`               | `Drop your files here`                                |
 
 #### Placeholders
 
 Some default strings embed placeholders that Uppy replaces at render time:
 
-- `%{browseFiles}` — replaced with the text of `browseFiles` (typically rendered as a clickable “browse” link).
-- `%{browseFolders}` — replaced with the text of `browseFolders`.
+- `%{browseFiles}`: replaced with the text of `browse_files` (rendered as a clickable browse link).
+- `%{browseFolders}`: replaced with the text of `browse_folders`.
 
-You may use these placeholders in your custom strings, or omit them entirely and supply plain text instead:
+You may include these placeholders in your custom strings, or supply plain text instead:
 
 ```python
 # With placeholders (Uppy default style)
-du.Upload(
-    locale_string={
-        "dropPasteFiles": "Drop files here or %{browseFiles}",
-        "browseFiles": "browse files",
+du.UploadLite(
+    locale={
+        "drop_paste_files": "Drop files here or %{browseFiles}",
+        "browse_files": "browse files",
     }
 )
 
-# Without placeholders (plain text is fine)
-du.Upload(
-    locale_string={
-        "dropPasteFiles": "Drop your files here",
+# Without placeholders (plain text)
+du.UploadLite(
+    locale={
+        "drop_paste_files": "Drop your files here",
     }
 )
 ```
 
-If you use placeholders, override the corresponding `browseFiles` / `browseFolders` key when you want to control that
-link text; otherwise Uppy keeps its default labels for those keys.
+If you use placeholders, override the matching `browse_files` or `browse_folders` key when you want to customize the link text; otherwise Uppy keeps its default labels. Setting `drop_hint` while `hide_drag_over_hint=True` raises `ValidationError`.
 
 #### Which keys are shown?
 
-The visible drop/paste tagline depends on `file_manager_selection_type`:
+The visible drop/paste tagline depends on `selection_type`:
 
-| `file_manager_selection_type` | Keys used in the UI                             |
-|-------------------------------|-------------------------------------------------|
-| `"files"` (default)           | `dropPasteFiles`, `browseFiles`                 |
-| `"folders"`                   | `dropPasteFolders`, `browseFolders`             |
-| `"both"`                      | `dropPasteBoth`, `browseFiles`, `browseFolders` |
+| `selection_type`    | Keys used in the UI                                   |
+|---------------------|-------------------------------------------------------|
+| `"files"` (default) | `drop_paste_files`, `browse_files`                    |
+| `"folders"`         | `drop_paste_folders`, `browse_folders`                |
+| `"both"`            | `drop_paste_both`, `browse_files`, `browse_folders`   |
 
-You only need to override the keys that match your selection mode. Supplying extra keys (e.g. all five) is harmless —
-unused keys simply are not displayed and have no adverse effect.
+You only need to override the keys that match your selection mode. Supplying unused keys is harmless because Uppy only displays the active tagline.
 
 ## Callback Variables
 
@@ -288,17 +356,21 @@ Increment or change the trigger value on each request (a button's `n_clicks` wor
 trigger an action. Add `prevent_initial_call=True` on trigger callbacks so the initial `n_clicks=None` does not fire on
 page load.
 
-**Component setup** — pair `du.Upload()` options with the trigger you use:
+Component setup when pairing `du.Upload()` options with a trigger:
 
 ```python
 # Manual upload button (uploadTrigger)
-du.Upload(id="uploader", auto_proceed=False, hide_upload_button=True)
+du.Upload(id="uploader", auto_proceed=False, status_bar={"hide_upload_button": True})
 
 # Custom cancel button (cancelTrigger)
-du.Upload(id="uploader", hide_cancel_button=True)
+du.Upload(id="uploader", dashboard={"hide_cancel_button": True})
 
-# Custom retry button (retryTrigger) — requires auto_clear_on_complete=False
-du.Upload(id="uploader", hide_retry_button=True, auto_clear_on_complete=False)
+# Custom retry button (retryTrigger); requires auto_clear_on_complete=False
+du.Upload(
+    id="uploader",
+    auto_clear_on_complete=False,
+    dashboard={"hide_retry_button": True},
+)
 ```
 
 `clearTrigger` works with default `du.Upload()` settings; no extra options required.
@@ -418,7 +490,7 @@ def on_upload_status(upload_status: dict | None):
 
 ### `cancelTrigger`
 
-Write to this property from a Dash callback to cancel all uploads. Typically paired with `hide_cancel_button` when
+Write to this property from a Dash callback to cancel all uploads. Typically paired with `dashboard={"hide_cancel_button": True}` when
 using a custom cancel button (see [Component setup](#trigger-properties) above). Increment or change the value on each
 cancel request.
 
@@ -458,7 +530,7 @@ def on_cancel_status(cancel_status: dict | None):
 
 ### `retryTrigger`
 
-Write to this property from a Dash callback to retry all failed uploads. Typically paired with `hide_retry_button` when
+Write to this property from a Dash callback to retry all failed uploads. Typically paired with `dashboard={"hide_retry_button": True}` when
 using a custom retry button (see [Component setup](#trigger-properties) above). Only retries files that failed in the
 previous batch. Cannot be used when `auto_clear_on_complete=True` (returns error via `retryStatus`; see
 [Status error conditions](#trigger-properties) above).
