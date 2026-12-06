@@ -169,3 +169,9 @@ def test_dashboard_ui_options_passed_to_component() -> None:
     assert props["hideProgressAfterFinish"] is True
     assert props["showNativePhotoCameraButton"] is True
     assert props["showNativeVideoCameraButton"] is True
+
+
+def test_component_exposes_callback_props() -> None:
+    comp = du.Upload()
+    prop_names = set(comp._prop_names)
+    assert {"uploadedFiles", "failedFiles", "rejectedFiles", "isUploading"} <= prop_names
