@@ -11,6 +11,15 @@ const resolveLastModifiedSeconds = (file: UppyFile<any, any>): number | null => 
   return Math.trunc(rawMs) / 1000;
 };
 
+const resolveRelativePath = (file: UppyFile<any, any>): string | null => {
+  const raw = file.meta?.relativePath;
+  if (typeof raw !== "string") {
+    return null;
+  }
+  const normalized = raw.replace(/\\/g, "/").replace(/^\/+/, "");
+  return normalized.includes("/") ? normalized : null;
+};
+
 export const useSetupUppyEventHandlers = (
   uppy: Uppy,
   props: {
@@ -36,6 +45,7 @@ export const useSetupUppyEventHandlers = (
         size: f.size,
         type: f.type,
         last_modified: resolveLastModifiedSeconds(f),
+        relative_path: resolveRelativePath(f),
         upload_id: typeof serverUploadId === "string" ? serverUploadId : props.uploadId || "",
         response: {
           status: f.response?.status || 200,

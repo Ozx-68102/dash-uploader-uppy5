@@ -14,20 +14,40 @@ def _instantiate_handler(
     folder: str | PathLike[str],
     use_upload_id: bool,
     preserve_last_modified: bool,
+    preserve_relative_path: bool,
 ) -> UploadHandler:
     params = signature(handler_cls).parameters
-    accepts_preserve = "preserve_last_modified" in params or any(
-        p.kind is Parameter.VAR_KEYWORD for p in params.values()
-    )
-    if accepts_preserve:
+    has_var_kw = any(p.kind is Parameter.VAR_KEYWORD for p in params.values())
+    accepts_last_modified = has_var_kw or "preserve_last_modified" in params
+    accepts_relative_path = has_var_kw or "preserve_relative_path" in params
+
+    if accepts_last_modified and accepts_relative_path:
         return handler_cls(
             folder=folder,
             use_upload_id=use_upload_id,
             preserve_last_modified=preserve_last_modified,
+            preserve_relative_path=preserve_relative_path,
         )
+    if accepts_last_modified:
+        instance = handler_cls(
+            folder=folder,
+            use_upload_id=use_upload_id,
+            preserve_last_modified=preserve_last_modified,
+        )
+        instance.preserve_relative_path = preserve_relative_path
+        return instance
+    if accepts_relative_path:
+        instance = handler_cls(
+            folder=folder,
+            use_upload_id=use_upload_id,
+            preserve_relative_path=preserve_relative_path,
+        )
+        instance.preserve_last_modified = preserve_last_modified
+        return instance
 
     instance = handler_cls(folder=folder, use_upload_id=use_upload_id)
     instance.preserve_last_modified = preserve_last_modified
+    instance.preserve_relative_path = preserve_relative_path
     return instance
 
 
@@ -38,6 +58,7 @@ def configurator(
     upload_api: str | None = None,
     upload_handler: type[UploadHandler] | None = None,
     preserve_last_modified: bool = True,
+    preserve_relative_path: bool = True,
 ) -> None:
     settings.UPLOAD_FOLDER = Path(folder)
     settings.app = app
@@ -59,6 +80,7 @@ def configurator(
         folder=folder,
         use_upload_id=use_upload_id,
         preserve_last_modified=preserve_last_modified,
+        preserve_relative_path=preserve_relative_path,
     )
 
     app.server.add_url_rule(

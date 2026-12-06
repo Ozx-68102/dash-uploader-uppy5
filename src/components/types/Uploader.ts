@@ -328,6 +328,7 @@ export interface UppyCallbacks {
     size: number;
     type: string;
     last_modified: number | null;
+    relative_path: string | null;
     upload_id: string;
     response: ResponseInfo;
   }>;
