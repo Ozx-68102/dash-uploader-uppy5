@@ -3,168 +3,153 @@
 from typing import Literal
 
 from dash_uploader_uppy5.build.DashUploaderUppy5 import DashUploaderUppy5
-from dash_uploader_uppy5.models import LocaleStringConfig, SizeConfig
+from dash_uploader_uppy5.models import (
+    DashboardConfig,
+    DashboardDict,
+    LocaleStringConfig,
+    LocaleStringDict,
+    RequestConfig,
+    RequestDict,
+    RestrictionsConfig,
+    RestrictionsDict,
+    SizeConfig,
+    SizeDict,
+    StatusBarConfig,
+    StatusBarDict,
+    ThumbnailConfig,
+    ThumbnailDict,
+)
 
 def Upload(
     id: str = "uppy5-uploader",
     *,
-    allow_multiple_upload_batches: bool = True,
-    allowed_file_types: list[str] | None = None,
-    disable_done_button: bool = False,
-    disable_status_bar: bool = False,
-    auto_proceed: bool = False,
-    max_file_size: int | None = 1024,
-    min_file_size: int | None = None,
-    max_total_file_size: int | None = None,
-    max_number_of_files: int | None = 1,
-    min_number_of_files: int | None = None,
     upload_id: str | None = None,
+    auto_proceed: bool = False,
+    auto_clear_on_complete: bool = False,
+    allow_multiple_upload_batches: bool = True,
     disabled: bool = False,
     theme: Literal["auto", "light", "dark"] = "auto",
-    note: str | None = None,
-    size: SizeConfig | dict[str, int | str] | None = None,
-    hide_progress_details: bool = False,
-    disable_thumbnail_generator: bool = True,
-    wait_for_thumbnails_before_upload: bool = False,
-    show_selected_files: bool = True,
-    single_file_full_screen: bool = False,
-    locale_string: LocaleStringConfig | dict[str, str] | None = None,
-    file_manager_selection_type: Literal["files", "folders", "both"] = "files",
-    hide_upload_button: bool = False,
-    hide_retry_button: bool = False,
-    hide_cancel_button: bool = False,
-    auto_clear_on_complete: bool = False,
-    hide_drag_over_hint: bool = False,
-    timeout: int = 30000,
-    limit: int = 5,
-    headers: dict[str, str] | None = None,
-    with_credentials: bool = False,
-    show_remove_button_after_complete: bool = False,
-    disable_informer: bool = False,
-    hide_progress_after_finish: bool = False,
-    thumbnail_width: int | None = 280,
-    thumbnail_height: int | None = None,
-    thumbnail_type: Literal["image/jpeg", "image/png", "image/webp"] = "image/jpeg",
-    show_native_photo_camera_button: bool = False,
-    show_native_video_camera_button: bool = False,
+    size: SizeConfig | SizeDict | None = None,
+    restrictions: RestrictionsConfig | RestrictionsDict | None = None,
+    request: RequestConfig | RequestDict | None = None,
+    thumbnail: bool | ThumbnailConfig | ThumbnailDict = False,
+    status_bar: bool | StatusBarConfig | StatusBarDict = True,
+    dashboard: DashboardConfig | DashboardDict | None = None,
+    locale: LocaleStringConfig | LocaleStringDict | None = None,
 ) -> DashUploaderUppy5:
     """
-    A dash-uploader-uppy5 component.
+    Create a full-featured Uppy Dashboard uploader component with modular config blocks.
 
     Parameters
     ----------
     id : str
-        The id of this component. Defaults to "uppy5-uploader".
-    allow_multiple_upload_batches : bool
-        Whether to allow several upload batches. Defaults to True.
-    allowed_file_types : list[str] or None
-        Wildcards ["image/*"], or exact mime types ["image/jpeg"], or file extensions [".jpg"].
-        Defaults to None.
-    disable_done_button: bool
-        If True, it will not show a "done" button when the upload is done. Defaults to False.
-    disable_status_bar: bool
-        Disable the status bar completely. Defaults to False.
-    auto_proceed : bool
-        If True, uploads start as soon as files are added. Defaults to False.
-        Cannot be used with ``uploadTrigger`` (returns error via ``uploadStatus``).
-    max_file_size : int or None
-        Maximum file size in Megabytes for each individual file. Defaults to 1024.
-    min_file_size : int or None
-        Minimum file size in Megabytes for each individual file. Defaults to None.
-    max_total_file_size : int or None
-        Maximum file size in Megabytes for all the files that can be selected for upload.
-        Defaults to None.
-    max_number_of_files : int or None
-        Total number of files that can be selected. Defaults to 1.
-    min_number_of_files : int or None
-        Minimum number of files that must be selected before the upload. Defaults to None.
+        Component ID used in Dash callbacks. Defaults to "uppy5-uploader".
     upload_id : str or None
-        Custom upload session identifier (defaults to UUID if None). Used for subfolder
-        creation when ``use_upload_id=True`` in ``du.configurator()``.
+        Custom upload session identifier (defaults to a random UUID4 when None). Used as the
+        subfolder name when ``use_upload_id=True`` in ``du.configurator()``.
+    auto_proceed : bool
+        Start uploading as soon as files are added. Incompatible with ``uploadTrigger`` (which
+        returns an error receipt via ``uploadStatus``). Defaults to False.
+    auto_clear_on_complete : bool
+        Clear all files from the Dashboard when an upload batch completes, after reporting
+        ``uploadedFiles`` and ``failedFiles`` to Dash. Incompatible with retry and
+        ``show_remove_button_after_complete=True``. Defaults to False.
+    allow_multiple_upload_batches : bool
+        Allow users to select and upload additional batches after one finishes. Defaults to True.
+    disabled : bool
+        Gray out the Dashboard and block user interaction. Defaults to False.
+    theme : Literal["auto", "light", "dark"]
+        Dashboard color theme. ``"auto"`` follows the user's system setting. Defaults to "auto".
+    size : SizeConfig or SizeDict or None
+        Dashboard container dimensions (``width`` and ``height``, each an int in pixels or a CSS
+        length string). Defaults to None, which expands to ``{"width": "100%", "height": "100%"}``.
+    restrictions : RestrictionsConfig or RestrictionsDict or None
+        Client-side file selection rules: ``max_file_size`` (MB, default 1024), ``min_file_size``
+        (MB), ``max_total_file_size`` (MB), ``max_number_of_files`` (default 1),
+        ``min_number_of_files``, and ``allowed_file_types``. Defaults to None.
+    request : RequestConfig or RequestDict or None
+        XHRUpload transport settings: ``timeout`` (ms, default 30000; ``0`` disables stall timeout),
+        ``limit`` (max concurrent uploads, default 5), ``headers``, and ``with_credentials``.
         Defaults to None.
-    disabled: bool
-        Enabling this option makes the Dashboard grayed-out and non-interactive. Defaults to False.
-    theme: Literal["auto", "light", "dark"]
-        Light or dark theme for the Dashboard. Defaults to "auto".
-        When it is set to ``auto``, it will respect the user’s system settings and switch automatically.
-    note: str or None
-        A string of text to be placed in the Dashboard UI. Defaults to None.
-    size: SizeConfig or dict[str, int | str] or None
-        Size of the Dashboard. It only accepts "width" and "height".
-        Defaults to None, which means {"width": "100%", "height": "100%"} so the uploader fills its
-        parent container instead of Uppy's built-in 650×500px.
-        Each value may be an int (pixels) or a CSS length string (e.g. "100%", "75px", "50vw", "10rem").
-        Examples: {"width": 500, "height": 300}, {"width": "100%", "height": "75px"}
-    hide_progress_details: bool
-        Show or hide progress details in the status bar. Defaults to False.
-    disable_thumbnail_generator: bool
-        Disable the thumbnail generator completely. Defaults to True.
-    wait_for_thumbnails_before_upload: bool
-        Whether to wait for all thumbnails to be ready before starting the upload. Defaults to False.
-    show_selected_files: bool
-        Show the list of added files with a preview and file information. Defaults to True.
-    single_file_full_screen: bool
-        When only one file is selected, its preview and meta information will be centered and enlarged. Defaults to False.
-    locale_string: LocaleStringConfig or dict[str, str] or None
-        Partial Dashboard locale strings to override Uppy defaults. Defaults to None.
-        Only the keys you provide are replaced; omitted keys keep Uppy defaults.
-        Keys use camelCase as in Uppy (e.g. "dropPasteFiles", "browseFiles").
-        Placeholders such as %{browseFiles} are supported but not required.
-        Examples: {"dropPasteFiles": "Drop your files here"}
-    file_manager_selection_type: Literal["files", "folders", "both"]
-        Configure the type of selections allowed when browsing your file system via the file manager selection window. Defaults to "files".
-    hide_upload_button: bool
-        Show or hide the upload button. Typically paired with a custom upload button using
-        ``uploadTrigger``. Only effective when ``auto_proceed=False``. Defaults to False.
-    hide_retry_button: bool
-        Hide the retry button in the status bar and on each individual file.
-        Typically paired with a custom retry button using ``retryTrigger`` (``retryAll()`` API).
-        Hiding the button does not make ``retryTrigger`` work when ``auto_clear_on_complete=True``
-        (that combination is rejected at runtime). Defaults to False.
-    hide_cancel_button: bool
-        Hide the cancel button in the status bar and on each individual file.
-        Typically paired with a custom cancel button using ``cancelTrigger`` (``cancelAll()`` API).
-        Defaults to False.
-    auto_clear_on_complete: bool
-        Automatically clear all files when an upload batch completes (Uppy ``complete`` event).
-        ``uploadedFiles`` / ``failedFiles`` are reported to Dash before the UI resets.
-        Cannot be used with Dashboard retry or ``retryTrigger`` (failed files are cleared).
-        Defaults to False.
-    hide_drag_over_hint: bool
-        **[EXPERIMENTAL]** Hide the drag-over upward arrow animation hint.
-        Not an official Uppy feature; implementation may change.
-    timeout: int
-        Upload stall timeout in milliseconds (``0`` disables timeout). Defaults to 30000.
-    limit: int
-        Maximum number of concurrent file uploads (``0`` for no limit). Applied on mount.
-        Defaults to 5.
-    headers: dict[str, str] or None
-        Custom HTTP headers sent with each upload request. Defaults to None.
-    with_credentials: bool
-        Send cookies and authorization headers on cross-origin upload requests.
-        Defaults to False.
-    show_remove_button_after_complete: bool
-        Show a remove button on each file card after its upload completes. Defaults to False.
-    disable_informer: bool
-        Disable the Dashboard Informer notification bar completely. Defaults to False.
-    hide_progress_after_finish: bool
-        Hide the status bar progress indicator after the upload finishes. Defaults to False.
-    thumbnail_width: int or None
-        Width in pixels for generated thumbnails when ``disable_thumbnail_generator=False``
-        (``None`` defers to ``thumbnail_height``). Defaults to 280.
-    thumbnail_height: int or None
-        Height in pixels for generated thumbnails when ``disable_thumbnail_generator=False``
-        and ``thumbnail_width=None``. Defaults to None.
-    thumbnail_type: Literal["image/jpeg", "image/png", "image/webp"]
-        MIME type for generated thumbnails when ``disable_thumbnail_generator=False``.
-        Defaults to "image/jpeg".
-    show_native_photo_camera_button: bool
-        Show a button on mobile devices to open the native photo camera. Defaults to False.
-    show_native_video_camera_button: bool
-        Show a button on mobile devices to open the native video camera. Defaults to False.
+    thumbnail : bool or ThumbnailConfig or ThumbnailDict
+        Image thumbnail generator control. Pass ``False`` to disable thumbnails, ``True`` to enable
+        with defaults (280px JPEG), or a ``ThumbnailConfig`` / dict (``width``, ``height``, ``type``,
+        ``wait_before_upload``) to customize. Defaults to False.
+    status_bar : bool or StatusBarConfig or StatusBarDict
+        Dashboard status bar control. Pass ``False`` to disable the status bar, ``True`` to enable
+        with defaults, or a ``StatusBarConfig`` / dict (``hide_upload_button``,
+        ``hide_progress_details``, ``hide_progress_after_finish``, ``disable_done_button``).
+        Defaults to True.
+    dashboard : DashboardConfig or DashboardDict or None
+        Dashboard panel behavior: ``selection_type`` (``"files"``, ``"folders"``, ``"both"``),
+        ``native_camera`` (``"photo"``, ``"video"``, ``"both"``, or ``None``),
+        ``show_selected_files``, ``single_file_full_screen``, ``show_remove_button_after_complete``,
+        ``hide_retry_button``, ``hide_cancel_button``, ``note``, ``disable_informer``, and
+        ``hide_drag_over_hint`` (experimental). Defaults to None.
+    locale : LocaleStringConfig or LocaleStringDict or None
+        Partial Dashboard label overrides (``drop_paste_files``, ``drop_paste_folders``,
+        ``drop_paste_both``, ``browse_files``, ``browse_folders``, ``drop_hint``; camelCase aliases
+        such as ``dropPasteFiles`` are also accepted). Omitted keys keep Uppy defaults.
+        Defaults to None.
 
     Returns
     -------
     DashUploaderUppy5
-        Initialize this Dash component for app.layout.
+        Configured Dash uploader component for ``app.layout``.
+    """
+
+def UploadLite(
+    id: str = "uppy5-uploader-lite",
+    *,
+    upload_id: str | None = None,
+    max_file_size: int | None = 1024,
+    max_number_of_files: int | None = 1,
+    allowed_file_types: list[str] | None = None,
+    selection_type: Literal["files", "folders", "both"] = "files",
+    auto_proceed: bool = False,
+    size: SizeConfig | SizeDict | None = None,
+    theme: Literal["auto", "light", "dark"] = "auto",
+    note: str | None = None,
+    disabled: bool = False,
+    locale: LocaleStringConfig | LocaleStringDict | None = None,
+) -> DashUploaderUppy5:
+    """
+    Create a streamlined Uppy Dashboard uploader component exposing common options directly.
+
+    ``UploadLite`` renders the same Dashboard component, shares the same defaults, and exposes
+    identical Dash callback and trigger properties as ``Upload``.
+
+    Parameters
+    ----------
+    id : str
+        Component ID used in Dash callbacks. Defaults to "uppy5-uploader-lite".
+    upload_id : str or None
+        Custom upload session identifier (defaults to a random UUID4 when None).
+    max_file_size : int or None
+        Maximum size in Megabytes per file (``None`` for no limit). Defaults to 1024.
+    max_number_of_files : int or None
+        Maximum number of files that can be selected (``None`` for no limit). Defaults to 1.
+    allowed_file_types : list[str] or None
+        Allowed MIME wildcards (``"image/*"``), exact MIME types (``"image/jpeg"``), or extensions
+        (``".csv"``). Defaults to None.
+    selection_type : Literal["files", "folders", "both"]
+        File manager selection mode when browsing local files. Defaults to "files".
+    auto_proceed : bool
+        Start uploading as soon as files are added. Defaults to False.
+    size : SizeConfig or SizeDict or None
+        Dashboard container dimensions (``width`` and ``height``). Defaults to None
+        (``{"width": "100%", "height": "100%"}``).
+    theme : Literal["auto", "light", "dark"]
+        Dashboard color theme. Defaults to "auto".
+    note : str or None
+        Helper note displayed inside the Dashboard UI. Defaults to None.
+    disabled : bool
+        Gray out the Dashboard and block user interaction. Defaults to False.
+    locale : LocaleStringConfig or LocaleStringDict or None
+        Partial Dashboard label overrides. Defaults to None.
+
+    Returns
+    -------
+    DashUploaderUppy5
+        Configured Dash uploader component for ``app.layout``.
     """

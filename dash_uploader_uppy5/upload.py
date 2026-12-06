@@ -1,5 +1,5 @@
 from inspect import Parameter, Signature
-from typing import Literal, TypedDict, Unpack
+from typing import TypedDict, Unpack
 from uuid import uuid4
 
 from pydantic.fields import FieldInfo
@@ -7,219 +7,268 @@ from pydantic_core import PydanticUndefined
 
 import dash_uploader_uppy5.settings as settings
 from dash_uploader_uppy5.build.DashUploaderUppy5 import DashUploaderUppy5
-from dash_uploader_uppy5.models import LocaleStringConfig, SizeConfig, UploadConfig
+from dash_uploader_uppy5.models import (
+    DashboardConfig,
+    DashboardDict,
+    LocaleStringConfig,
+    LocaleStringDict,
+    RequestConfig,
+    RequestDict,
+    RestrictionsConfig,
+    RestrictionsDict,
+    SelectionType,
+    SizeConfig,
+    SizeDict,
+    StatusBarConfig,
+    StatusBarDict,
+    ThemeMode,
+    ThumbnailConfig,
+    ThumbnailDict,
+    UploadConfig,
+)
 from dash_uploader_uppy5.utils import update_upload_uri
 
-# Fields that require MB-to-bytes conversion (model stores bytes, API uses MB)
-_SIZE_FIELDS_MB = {"max_file_size", "min_file_size", "max_total_file_size"}
+DEFAULT_UPLOAD_ID = "uppy5-uploader"
+DEFAULT_UPLOAD_LITE_ID = "uppy5-uploader-lite"
 
 
 class _UploadOptions(TypedDict, total=False):
-    allow_multiple_upload_batches: bool
-    allowed_file_types: list[str] | None
-    disable_done_button: bool
-    disable_status_bar: bool
-    auto_proceed: bool
-    max_file_size: int | None
-    min_file_size: int | None
-    max_total_file_size: int | None
-    max_number_of_files: int | None
-    min_number_of_files: int | None
     upload_id: str | None
-    disabled: bool
-    theme: Literal["auto", "light", "dark"]
-    note: str | None
-    size: SizeConfig | dict[str, int | str] | None
-    hide_progress_details: bool
-    disable_thumbnail_generator: bool
-    wait_for_thumbnails_before_upload: bool
-    show_selected_files: bool
-    single_file_full_screen: bool
-    locale_string: LocaleStringConfig | dict[str, str] | None
-    file_manager_selection_type: Literal["files", "folders", "both"]
-    hide_upload_button: bool
-    hide_retry_button: bool
-    hide_cancel_button: bool
+    auto_proceed: bool
     auto_clear_on_complete: bool
-    hide_drag_over_hint: bool
-    timeout: int
-    limit: int
-    headers: dict[str, str] | None
-    with_credentials: bool
-    show_remove_button_after_complete: bool
-    disable_informer: bool
-    hide_progress_after_finish: bool
-    thumbnail_width: int | None
-    thumbnail_height: int | None
-    thumbnail_type: Literal["image/jpeg", "image/png", "image/webp"]
-    show_native_photo_camera_button: bool
-    show_native_video_camera_button: bool
+    allow_multiple_upload_batches: bool
+    disabled: bool
+    theme: ThemeMode
+    size: SizeConfig | SizeDict | None
+    restrictions: RestrictionsConfig | RestrictionsDict | None
+    request: RequestConfig | RequestDict | None
+    thumbnail: bool | ThumbnailConfig | ThumbnailDict
+    status_bar: bool | StatusBarConfig | StatusBarDict
+    dashboard: DashboardConfig | DashboardDict | None
+    locale: LocaleStringConfig | LocaleStringDict | None
 
 
-def _get_public_default(field_name: str, field_info: FieldInfo) -> object:
-    # A default_factory builds a mutable object (size -> SizeConfig). Show None instead, which
-    # the field's "before" validator turns into the same factory default (see parse_size).
+class _UploadLiteOptions(TypedDict, total=False):
+    upload_id: str | None
+    max_file_size: int | None
+    max_number_of_files: int | None
+    allowed_file_types: list[str] | None
+    selection_type: SelectionType
+    auto_proceed: bool
+    size: SizeConfig | SizeDict | None
+    theme: ThemeMode
+    note: str | None
+    disabled: bool
+    locale: LocaleStringConfig | LocaleStringDict | None
+
+
+_LITE_RESTRICTION_KEYS = frozenset({"max_file_size", "max_number_of_files", "allowed_file_types"})
+_LITE_DASHBOARD_KEYS = frozenset({"selection_type", "note"})
+_LITE_FIELD_SOURCES: dict[str, FieldInfo] = {
+    "upload_id": UploadConfig.model_fields["upload_id"],
+    "max_file_size": RestrictionsConfig.model_fields["max_file_size"],
+    "max_number_of_files": RestrictionsConfig.model_fields["max_number_of_files"],
+    "allowed_file_types": RestrictionsConfig.model_fields["allowed_file_types"],
+    "selection_type": DashboardConfig.model_fields["selection_type"],
+    "auto_proceed": UploadConfig.model_fields["auto_proceed"],
+    "size": UploadConfig.model_fields["size"],
+    "theme": UploadConfig.model_fields["theme"],
+    "note": DashboardConfig.model_fields["note"],
+    "disabled": UploadConfig.model_fields["disabled"],
+    "locale": UploadConfig.model_fields["locale"],
+}
+
+
+def _get_public_default(field_info: FieldInfo) -> object:
+    # Mutable model fields use default_factory; expose None in the public signature so
+    # UploadConfig's "before" validator builds a fresh instance on each call.
     if field_info.default_factory is not None:
         return None
     default = field_info.get_default()
     if default is PydanticUndefined:
         return Parameter.empty
-    if field_name in _SIZE_FIELDS_MB:
-        return default // (1024 * 1024) if default is not None else None
     return default
 
 
-def _build_upload_signature() -> Signature:
-    annotations = {"id": str, **_UploadOptions.__annotations__}
-    params = []
-    for i, (name, annotation) in enumerate(annotations.items()):
-        field_info = UploadConfig.model_fields[name]
-        # First param (id) is positional-or-keyword; the rest are keyword-only
-        kind = Parameter.POSITIONAL_OR_KEYWORD if i == 0 else Parameter.KEYWORD_ONLY
+def _build_signature(
+    default_id: str,
+    option_annotations: dict[str, object],
+    field_sources: dict[str, FieldInfo],
+) -> Signature:
+    params = [
+        Parameter(
+            "id",
+            Parameter.POSITIONAL_OR_KEYWORD,
+            default=default_id,
+            annotation=str,
+        )
+    ]
+    for name, annotation in option_annotations.items():
         params.append(
             Parameter(
                 name,
-                kind,
-                default=_get_public_default(name, field_info),
+                Parameter.KEYWORD_ONLY,
+                default=_get_public_default(field_sources[name]),
                 annotation=annotation,
             )
         )
     return Signature(params)
 
 
-def Upload(
-    id: str = "uppy5-uploader",
-    **kwargs: Unpack[_UploadOptions],
-) -> DashUploaderUppy5:
-    """
-    A dash-uploader-uppy5 component.
-
-    Parameters
-    ----------
-    id : str
-        The id of this component. Defaults to "uppy5-uploader".
-    allow_multiple_upload_batches : bool
-        Whether to allow several upload batches. Defaults to True.
-    allowed_file_types : list[str] or None
-        Wildcards ["image/*"], or exact mime types ["image/jpeg"], or file extensions [".jpg"].
-        Defaults to None.
-    disable_done_button: bool
-        If True, it will not show a "done" button when the upload is done. Defaults to False.
-    disable_status_bar: bool
-        Disable the status bar completely. Defaults to False.
-    auto_proceed : bool
-        If True, uploads start as soon as files are added. Defaults to False.
-        Cannot be used with ``uploadTrigger`` (returns error via ``uploadStatus``).
-    max_file_size : int or None
-        Maximum file size in Megabytes for each individual file. Defaults to 1024.
-    min_file_size : int or None
-        Minimum file size in Megabytes for each individual file. Defaults to None.
-    max_total_file_size : int or None
-        Maximum file size in Megabytes for all the files that can be selected for upload.
-        Defaults to None.
-    max_number_of_files : int or None
-        Total number of files that can be selected. Defaults to 1.
-    min_number_of_files : int or None
-        Minimum number of files that must be selected before the upload. Defaults to None.
-    upload_id : str or None
-        Custom upload session identifier (defaults to UUID if None). Used for subfolder
-        creation when ``use_upload_id=True`` in ``du.configurator()``.
-        Defaults to None.
-    disabled: bool
-        Enabling this option makes the Dashboard grayed-out and non-interactive. Defaults to False.
-    theme: Literal["auto", "light", "dark"]
-        Light or dark theme for the Dashboard. Defaults to "auto".
-        When it is set to ``auto``, it will respect the user’s system settings and switch automatically.
-    note: str or None
-        A string of text to be placed in the Dashboard UI. Defaults to None.
-    size: SizeConfig or dict[str, int | str] or None
-        Size of the Dashboard. It only accepts "width" and "height".
-        Defaults to None, which means {"width": "100%", "height": "100%"} so the uploader fills its
-        parent container instead of Uppy's built-in 650×500px.
-        Each value may be an int (pixels) or a CSS length string (e.g. "100%", "75px", "50vw", "10rem").
-        Examples: {"width": 500, "height": 300}, {"width": "100%", "height": "75px"}
-    hide_progress_details: bool
-        Show or hide progress details in the status bar. Defaults to False.
-    disable_thumbnail_generator: bool
-        Disable the thumbnail generator completely. Defaults to True.
-    wait_for_thumbnails_before_upload: bool
-        Whether to wait for all thumbnails to be ready before starting the upload. Defaults to False.
-    show_selected_files: bool
-        Show the list of added files with a preview and file information. Defaults to True.
-    single_file_full_screen: bool
-        When only one file is selected, its preview and meta information will be centered and enlarged. Defaults to False.
-    locale_string: LocaleStringConfig or dict[str, str] or None
-        Partial Dashboard locale strings to override Uppy defaults. Defaults to None.
-        Only the keys you provide are replaced; omitted keys keep Uppy defaults.
-        Keys use camelCase as in Uppy (e.g. "dropPasteFiles", "browseFiles").
-        Placeholders such as %{browseFiles} are supported but not required.
-        Examples: {"dropPasteFiles": "Drop your files here"}
-    file_manager_selection_type: Literal["files", "folders", "both"]
-        Configure the type of selections allowed when browsing your file system via the file manager selection window. Defaults to "files".
-    hide_upload_button: bool
-        Show or hide the upload button. Typically paired with a custom upload button using
-        ``uploadTrigger``. Only effective when ``auto_proceed=False``. Defaults to False.
-    hide_retry_button: bool
-        Hide the retry button in the status bar and on each individual file.
-        Typically paired with a custom retry button using ``retryTrigger`` (``retryAll()`` API).
-        Hiding the button does not make ``retryTrigger`` work when ``auto_clear_on_complete=True``
-        (that combination is rejected at runtime). Defaults to False.
-    hide_cancel_button: bool
-        Hide the cancel button in the status bar and on each individual file.
-        Typically paired with a custom cancel button using ``cancelTrigger`` (``cancelAll()`` API).
-        Defaults to False.
-    auto_clear_on_complete: bool
-        Automatically clear all files when an upload batch completes (Uppy ``complete`` event).
-        ``uploadedFiles`` / ``failedFiles`` are reported to Dash before the UI resets.
-        Cannot be used with Dashboard retry or ``retryTrigger`` (failed files are cleared).
-        Defaults to False.
-    hide_drag_over_hint: bool
-        **[EXPERIMENTAL]** Hide the drag-over upward arrow animation hint.
-        Not an official Uppy feature; implementation may change.
-    timeout: int
-        Upload stall timeout in milliseconds (``0`` disables timeout). Defaults to 30000.
-    limit: int
-        Maximum number of concurrent file uploads (``0`` for no limit). Applied on mount.
-        Defaults to 5.
-    headers: dict[str, str] or None
-        Custom HTTP headers sent with each upload request. Defaults to None.
-    with_credentials: bool
-        Send cookies and authorization headers on cross-origin upload requests.
-        Defaults to False.
-    show_remove_button_after_complete: bool
-        Show a remove button on each file card after its upload completes. Defaults to False.
-    disable_informer: bool
-        Disable the Dashboard Informer notification bar completely. Defaults to False.
-    hide_progress_after_finish: bool
-        Hide the status bar progress indicator after the upload finishes. Defaults to False.
-    thumbnail_width: int or None
-        Width in pixels for generated thumbnails when ``disable_thumbnail_generator=False``
-        (``None`` defers to ``thumbnail_height``). Defaults to 280.
-    thumbnail_height: int or None
-        Height in pixels for generated thumbnails when ``disable_thumbnail_generator=False``
-        and ``thumbnail_width=None``. Defaults to None.
-    thumbnail_type: Literal["image/jpeg", "image/png", "image/webp"]
-        MIME type for generated thumbnails when ``disable_thumbnail_generator=False``.
-        Defaults to "image/jpeg".
-    show_native_photo_camera_button: bool
-        Show a button on mobile devices to open the native photo camera. Defaults to False.
-    show_native_video_camera_button: bool
-        Show a button on mobile devices to open the native video camera. Defaults to False.
-
-    Returns
-    -------
-    DashUploaderUppy5
-        Initialize this Dash component for app.layout.
-    """
-    upload_id = kwargs.pop("upload_id", None) or str(uuid4())
+def _create_component(id: str, raw_options: dict[str, object]) -> DashUploaderUppy5:
+    upload_id = raw_options.pop("upload_id", None) or str(uuid4())
     upload_url = update_upload_uri(
         pathname_prefix=settings.requests_pathname_prefix, upload_api=settings.upload_api
     )
     config = UploadConfig.model_validate(
-        {"id": id, "uploadUrl": upload_url, "uploadId": upload_id, **kwargs}
+        {"id": id, "uploadUrl": upload_url, "uploadId": upload_id, **raw_options}
     )
-    return DashUploaderUppy5(**config.model_dump(by_alias=True))
+    return DashUploaderUppy5(**config.to_component_props())
 
 
-# Attach the dynamically generated signature so help() and inspect.signature() show Pydantic defaults
-Upload.__signature__ = _build_upload_signature()
+def Upload(
+    id: str = DEFAULT_UPLOAD_ID,
+    **kwargs: Unpack[_UploadOptions],
+) -> DashUploaderUppy5:
+    """
+    Create a full-featured Uppy Dashboard uploader component with modular config blocks.
+
+    Parameters
+    ----------
+    id : str
+        Component ID used in Dash callbacks. Defaults to "uppy5-uploader".
+    upload_id : str or None
+        Custom upload session identifier (defaults to a random UUID4 when None). Used as the
+        subfolder name when ``use_upload_id=True`` in ``du.configurator()``.
+    auto_proceed : bool
+        Start uploading as soon as files are added. Incompatible with ``uploadTrigger`` (which
+        returns an error receipt via ``uploadStatus``). Defaults to False.
+    auto_clear_on_complete : bool
+        Clear all files from the Dashboard when an upload batch completes, after reporting
+        ``uploadedFiles`` and ``failedFiles`` to Dash. Incompatible with retry and
+        ``show_remove_button_after_complete=True``. Defaults to False.
+    allow_multiple_upload_batches : bool
+        Allow users to select and upload additional batches after one finishes. Defaults to True.
+    disabled : bool
+        Gray out the Dashboard and block user interaction. Defaults to False.
+    theme : Literal["auto", "light", "dark"]
+        Dashboard color theme. ``"auto"`` follows the user's system setting. Defaults to "auto".
+    size : SizeConfig or SizeDict or None
+        Dashboard container dimensions (``width`` and ``height``, each an int in pixels or a CSS
+        length string). Defaults to None, which expands to ``{"width": "100%", "height": "100%"}``.
+    restrictions : RestrictionsConfig or RestrictionsDict or None
+        Client-side file selection rules: ``max_file_size`` (MB, default 1024), ``min_file_size``
+        (MB), ``max_total_file_size`` (MB), ``max_number_of_files`` (default 1),
+        ``min_number_of_files``, and ``allowed_file_types``. Defaults to None.
+    request : RequestConfig or RequestDict or None
+        XHRUpload transport settings: ``timeout`` (ms, default 30000; ``0`` disables stall timeout),
+        ``limit`` (max concurrent uploads, default 5), ``headers``, and ``with_credentials``.
+        Defaults to None.
+    thumbnail : bool or ThumbnailConfig or ThumbnailDict
+        Image thumbnail generator control. Pass ``False`` to disable thumbnails, ``True`` to enable
+        with defaults (280px JPEG), or a ``ThumbnailConfig`` / dict (``width``, ``height``, ``type``,
+        ``wait_before_upload``) to customize. Defaults to False.
+    status_bar : bool or StatusBarConfig or StatusBarDict
+        Dashboard status bar control. Pass ``False`` to disable the status bar, ``True`` to enable
+        with defaults, or a ``StatusBarConfig`` / dict (``hide_upload_button``,
+        ``hide_progress_details``, ``hide_progress_after_finish``, ``disable_done_button``).
+        Defaults to True.
+    dashboard : DashboardConfig or DashboardDict or None
+        Dashboard panel behavior: ``selection_type`` (``"files"``, ``"folders"``, ``"both"``),
+        ``native_camera`` (``"photo"``, ``"video"``, ``"both"``, or ``None``),
+        ``show_selected_files``, ``single_file_full_screen``, ``show_remove_button_after_complete``,
+        ``hide_retry_button``, ``hide_cancel_button``, ``note``, ``disable_informer``, and
+        ``hide_drag_over_hint`` (experimental). Defaults to None.
+    locale : LocaleStringConfig or LocaleStringDict or None
+        Partial Dashboard label overrides (``drop_paste_files``, ``drop_paste_folders``,
+        ``drop_paste_both``, ``browse_files``, ``browse_folders``, ``drop_hint``; camelCase aliases
+        such as ``dropPasteFiles`` are also accepted). Omitted keys keep Uppy defaults.
+        Defaults to None.
+
+    Returns
+    -------
+    DashUploaderUppy5
+        Configured Dash uploader component for ``app.layout``.
+    """
+    return _create_component(id, dict(kwargs))
+
+
+def UploadLite(
+    id: str = DEFAULT_UPLOAD_LITE_ID,
+    **kwargs: Unpack[_UploadLiteOptions],
+) -> DashUploaderUppy5:
+    """
+    Create a streamlined Uppy Dashboard uploader component exposing common options directly.
+
+    ``UploadLite`` renders the same Dashboard component, shares the same defaults, and exposes
+    identical Dash callback and trigger properties as ``Upload``.
+
+    Parameters
+    ----------
+    id : str
+        Component ID used in Dash callbacks. Defaults to "uppy5-uploader-lite".
+    upload_id : str or None
+        Custom upload session identifier (defaults to a random UUID4 when None).
+    max_file_size : int or None
+        Maximum size in Megabytes per file (``None`` for no limit). Defaults to 1024.
+    max_number_of_files : int or None
+        Maximum number of files that can be selected (``None`` for no limit). Defaults to 1.
+    allowed_file_types : list[str] or None
+        Allowed MIME wildcards (``"image/*"``), exact MIME types (``"image/jpeg"``), or extensions
+        (``".csv"``). Defaults to None.
+    selection_type : Literal["files", "folders", "both"]
+        File manager selection mode when browsing local files. Defaults to "files".
+    auto_proceed : bool
+        Start uploading as soon as files are added. Defaults to False.
+    size : SizeConfig or SizeDict or None
+        Dashboard container dimensions (``width`` and ``height``). Defaults to None
+        (``{"width": "100%", "height": "100%"}``).
+    theme : Literal["auto", "light", "dark"]
+        Dashboard color theme. Defaults to "auto".
+    note : str or None
+        Helper note displayed inside the Dashboard UI. Defaults to None.
+    disabled : bool
+        Gray out the Dashboard and block user interaction. Defaults to False.
+    locale : LocaleStringConfig or LocaleStringDict or None
+        Partial Dashboard label overrides. Defaults to None.
+
+    Returns
+    -------
+    DashUploaderUppy5
+        Configured Dash uploader component for ``app.layout``.
+    """
+    unexpected = sorted(set(kwargs) - _LITE_FIELD_SOURCES.keys())
+    if unexpected:
+        names = ", ".join(repr(k) for k in unexpected)
+        raise TypeError(f"UploadLite() got unexpected keyword argument(s): {names}")
+
+    raw_options: dict[str, object] = {}
+    restrictions: dict[str, object] = {}
+    dashboard: dict[str, object] = {}
+
+    for key, value in kwargs.items():
+        if key in _LITE_RESTRICTION_KEYS:
+            restrictions[key] = value
+        elif key in _LITE_DASHBOARD_KEYS:
+            dashboard[key] = value
+        else:
+            raw_options[key] = value
+
+    if restrictions:
+        raw_options["restrictions"] = restrictions
+    if dashboard:
+        raw_options["dashboard"] = dashboard
+
+    return _create_component(id, raw_options)
+
+
+Upload.__signature__ = _build_signature(
+    DEFAULT_UPLOAD_ID,
+    _UploadOptions.__annotations__,
+    UploadConfig.model_fields,
+)
+UploadLite.__signature__ = _build_signature(
+    DEFAULT_UPLOAD_LITE_ID,
+    _UploadLiteOptions.__annotations__,
+    _LITE_FIELD_SOURCES,
+)

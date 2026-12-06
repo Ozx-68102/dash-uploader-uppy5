@@ -5,8 +5,17 @@ from pathlib import Path as _Path
 import dash as _dash
 
 from dash_uploader_uppy5.configurator import configurator
-from dash_uploader_uppy5.models import LocaleStringConfig, SizeConfig, UploadConfig
-from dash_uploader_uppy5.upload import Upload
+from dash_uploader_uppy5.models import (
+    DashboardConfig,
+    LocaleStringConfig,
+    RequestConfig,
+    RestrictionsConfig,
+    SizeConfig,
+    StatusBarConfig,
+    ThumbnailConfig,
+    UploadConfig,
+)
+from dash_uploader_uppy5.upload import Upload, UploadLite
 from dash_uploader_uppy5.uploadhandler import UploadHandler
 
 # noinspection PyUnresolvedReferences
@@ -15,11 +24,17 @@ from .build._imports_ import __all__ as build_all
 
 # Defines all exposed APIs of this package.
 __all__ = [
+    "DashboardConfig",
     "LocaleStringConfig",
+    "RequestConfig",
+    "RestrictionsConfig",
     "SizeConfig",
+    "StatusBarConfig",
+    "ThumbnailConfig",
     "Upload",
     "UploadConfig",
     "UploadHandler",
+    "UploadLite",
     "configurator",
 ]
 
