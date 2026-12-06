@@ -103,5 +103,6 @@ line-ending = "lf"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+python_files = ["*.py"]
 pythonpath = ["."]
 addopts = ["-p", "no:dash"]
