@@ -42,6 +42,10 @@ class _UploadOptions(TypedDict, total=False):
     hide_cancel_button: bool
     auto_clear_on_complete: bool
     hide_drag_over_hint: bool
+    timeout: int
+    limit: int
+    headers: dict[str, str] | None
+    with_credentials: bool
 
 
 def _get_public_default(field_name: str, field_info: FieldInfo) -> object:
@@ -164,6 +168,16 @@ def Upload(
     hide_drag_over_hint: bool
         **[EXPERIMENTAL]** Hide the drag-over upward arrow animation hint.
         Not an official Uppy feature; implementation may change.
+    timeout: int
+        Upload stall timeout in milliseconds (``0`` disables timeout). Defaults to 30000.
+    limit: int
+        Maximum number of concurrent file uploads (``0`` for no limit). Applied on mount.
+        Defaults to 5.
+    headers: dict[str, str] or None
+        Custom HTTP headers sent with each upload request. Defaults to None.
+    with_credentials: bool
+        Send cookies and authorization headers on cross-origin upload requests.
+        Defaults to False.
 
     Returns
     -------

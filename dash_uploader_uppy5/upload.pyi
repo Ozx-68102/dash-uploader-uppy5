@@ -35,6 +35,10 @@ def Upload(
     hide_cancel_button: bool = False,
     auto_clear_on_complete: bool = False,
     hide_drag_over_hint: bool = False,
+    timeout: int = 30000,
+    limit: int = 5,
+    headers: dict[str, str] | None = None,
+    with_credentials: bool = False,
 ) -> DashUploaderUppy5:
     """
     A dash-uploader-uppy5 component.
@@ -121,6 +125,16 @@ def Upload(
     hide_drag_over_hint: bool
         **[EXPERIMENTAL]** Hide the drag-over upward arrow animation hint.
         Not an official Uppy feature; implementation may change.
+    timeout: int
+        Upload stall timeout in milliseconds (``0`` disables timeout). Defaults to 30000.
+    limit: int
+        Maximum number of concurrent file uploads (``0`` for no limit). Applied on mount.
+        Defaults to 5.
+    headers: dict[str, str] or None
+        Custom HTTP headers sent with each upload request. Defaults to None.
+    with_credentials: bool
+        Send cookies and authorization headers on cross-origin upload requests.
+        Defaults to False.
 
     Returns
     -------

@@ -68,15 +68,19 @@ class UploadConfig(BaseModel):
     hide_drag_over_hint: bool = Field(
         default=False, alias="hideDragOverHint", description="EXPERIMENTAL"
     )
+    timeout: int = Field(default=30_000)
+    limit: int = Field(default=5)
+    headers: dict[str, str] | None = Field(default=None)
+    with_credentials: bool = Field(default=False, alias="withCredentials")
 
     @field_validator("max_file_size", "min_file_size", "max_total_file_size", mode="before")
     @classmethod
     def convert_mb_to_bytes(cls, v: int | None) -> int | None:
         return v * 1024**2 if v is not None else None
 
-    @field_validator("max_number_of_files", "min_number_of_files")
+    @field_validator("max_number_of_files", "min_number_of_files", "timeout", "limit")
     @classmethod
-    def validate_file_count(cls, v: int | None, info: ValidationInfo) -> int | None:
+    def validate_non_negative_int(cls, v: int | None, info: ValidationInfo) -> int | None:
         field_name = info.field_name
         if v is not None and v < 0:
             raise ValueError(f"{field_name} cannot be negative.")
