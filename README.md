@@ -82,6 +82,7 @@ if __name__ == '__main__':
 | `upload_api`             | `str \| None`                 | `None`     | Custom route path for the upload endpoint. `None` uses `settings.upload_api` (`"/api/uppy5-uploader"`).                                         |
 | `upload_handler`         | `type[UploadHandler] \| None` | `None`     | Custom `UploadHandler` subclass to override filename sanitization, path resolution or upload handling.                                          |
 | `preserve_last_modified` | `bool`                        | `True`     | Set the saved file's disk `mtime` to the client file's `File.lastModified` timestamp via `os.utime`. Set `False` to keep the server write time. |
+| `preserve_relative_path` | `bool`                        | `True`     | Recreate sanitized client subdirectories under the upload target when uploading folders (`file.meta.relativePath`). Set `False` to save flat.   |
 
 ## API Parameters
 
@@ -212,6 +213,7 @@ A list of dictionaries representing successfully uploaded files in the current b
     "size": 1048576,
     "type": "text/csv",
     "last_modified": 1764921600.123,
+    "relative_path": null,
     "upload_id": "files",
     "response": {
       "status": 200,
@@ -225,8 +227,9 @@ A list of dictionaries representing successfully uploaded files in the current b
 - **size:** File size in bytes.
 - **type:** MIME type.
 - **last_modified:** Client file's last-modified Unix timestamp in seconds (`File.lastModified / 1000`), or `None` if unavailable.
+- **relative_path:** Normalized client relative path when uploading a folder (for example `"my_folder/sub/example.csv"`), or `None` for standalone files.
 - **upload_id:** Sanitized subfolder name used on the server, or `""` when `use_upload_id=False` in `du.configurator()`.
-- **response.filename:** Sanitized filename saved on the server.
+- **response.filename:** Sanitized filename saved on the server, or sanitized POSIX relative path (such as `"my_folder/sub/example.csv"`) when `preserve_relative_path=True` and a folder is uploaded.
 
 ### `failedFiles`
 
