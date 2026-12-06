@@ -72,6 +72,17 @@ if __name__ == '__main__':
     app.run()
 ```
 
+## `du.configurator`
+
+| Parameter                | Type in Python                | Default    | Description                                                                                                                                     |
+|--------------------------|-------------------------------|------------|-------------------------------------------------------------------------------------------------------------------------------------------------|
+| `app`                    | `dash.Dash`                   | (Required) | The Dash application instance.                                                                                                                  |
+| `folder`                 | `str \| os.PathLike[str]`     | (Required) | Destination directory where uploaded files are stored.                                                                                          |
+| `use_upload_id`          | `bool`                        | `True`     | Save files inside `<folder>/<upload_id>/` when `True`, or directly inside `<folder>/` when `False`.                                             |
+| `upload_api`             | `str \| None`                 | `None`     | Custom route path for the upload endpoint. `None` uses `settings.upload_api` (`"/api/uppy5-uploader"`).                                         |
+| `upload_handler`         | `type[UploadHandler] \| None` | `None`     | Custom `UploadHandler` subclass to override filename sanitization, path resolution or upload handling.                                          |
+| `preserve_last_modified` | `bool`                        | `True`     | Set the saved file's disk `mtime` to the client file's `File.lastModified` timestamp via `os.utime`. Set `False` to keep the server write time. |
+
 ## API Parameters
 
 | Prop                                | Type in Python                      | Default                               | Description                                                                                                                                                                                                                                                                                                           |
@@ -178,7 +189,7 @@ Indicates whether an upload is currently in progress. It reverts to False upon c
 
 A list of dictionaries representing successfully uploaded files in the current batch.
 
-**Type:** `list[dict[str, str | int | dict[str, str | int]]]`
+**Type:** `list[dict[str, str | int | float | None | dict[str, str | int]]]`
 
 **Structure:**
 ```json
@@ -187,6 +198,7 @@ A list of dictionaries representing successfully uploaded files in the current b
     "name": "example.csv",
     "size": 1048576,
     "type": "text/csv",
+    "last_modified": 1764921600.123,
     "upload_id": "files",
     "response": {
       "status": 200,
@@ -199,6 +211,7 @@ A list of dictionaries representing successfully uploaded files in the current b
 - **name:** Original filename on user's disk.
 - **size:** File size in bytes.
 - **type:** MIME type.
+- **last_modified:** Client file's last-modified Unix timestamp in seconds (`File.lastModified / 1000`), or `None` if unavailable.
 - **upload_id:** Sanitized subfolder name used on the server, or `""` when `use_upload_id=False` in `du.configurator()`.
 - **response.filename:** Sanitized filename saved on the server.
 
