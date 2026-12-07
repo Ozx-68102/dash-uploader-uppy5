@@ -453,7 +453,7 @@ def on_retry_status(retry_status: dict | None):
 
 ## Changelog
 
-See [CHANGELOG.md](https://github.com/Ozx-68102/dash-uploader-uppy5/blob/main/CHANGELOG.md) for the full changelog.
+See [CHANGELOG.md](https://github.com/Ozx-68102/dash-uploader-uppy5/blob/chore/archive-0.4.1/CHANGELOG.md) for the full changelog.
 
 ## Credits & Inspiration
 
