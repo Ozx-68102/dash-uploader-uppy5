@@ -1,10 +1,11 @@
-from typing import Literal, Self, TypedDict
+from typing import Annotated, Any, Literal, Self, TypedDict
 
 from pydantic import (
     BaseModel,
     ConfigDict,
+    Discriminator,
     Field,
-    ValidationInfo,
+    Tag,
     field_validator,
     model_validator,
 )
@@ -21,7 +22,7 @@ class SizeDict(TypedDict, total=False):
 
 
 class SizeConfig(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", frozen=True)
 
     width: int | str = Field(default="100%")
     height: int | str = Field(default="100%")
@@ -37,14 +38,15 @@ class LocaleStringDict(TypedDict, total=False):
 
 
 class LocaleStringConfig(BaseModel):
-    model_config = ConfigDict(extra="forbid", validate_by_name=True, validate_by_alias=True)
+    model_config = ConfigDict(extra="forbid", frozen=True)
 
-    drop_paste_files: str | None = Field(default=None, alias="dropPasteFiles")
-    drop_paste_folders: str | None = Field(default=None, alias="dropPasteFolders")
-    drop_paste_both: str | None = Field(default=None, alias="dropPasteBoth")
-    browse_files: str | None = Field(default=None, alias="browseFiles")
-    browse_folders: str | None = Field(default=None, alias="browseFolders")
-    drop_hint: str | None = Field(default=None, alias="dropHint")
+    # Input is snake_case only; serialization_alias gives the Uppy locale key sent to the browser.
+    drop_paste_files: str | None = Field(default=None, serialization_alias="dropPasteFiles")
+    drop_paste_folders: str | None = Field(default=None, serialization_alias="dropPasteFolders")
+    drop_paste_both: str | None = Field(default=None, serialization_alias="dropPasteBoth")
+    browse_files: str | None = Field(default=None, serialization_alias="browseFiles")
+    browse_folders: str | None = Field(default=None, serialization_alias="browseFolders")
+    drop_hint: str | None = Field(default=None, serialization_alias="dropHint")
 
 
 class RestrictionsDict(TypedDict, total=False):
@@ -57,34 +59,14 @@ class RestrictionsDict(TypedDict, total=False):
 
 
 class RestrictionsConfig(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", frozen=True)
 
-    max_file_size: int | None = Field(default=1024, description="in Megabytes")
-    min_file_size: int | None = Field(default=None, description="in Megabytes")
-    max_total_file_size: int | None = Field(default=None, description="in Megabytes")
-    max_number_of_files: int | None = Field(default=1)
-    min_number_of_files: int | None = Field(default=None)
-    allowed_file_types: list[str] | None = Field(default=None)
-
-    @field_validator(
-        "max_file_size",
-        "min_file_size",
-        "max_total_file_size",
-        "max_number_of_files",
-        "min_number_of_files",
-    )
-    @classmethod
-    def validate_positive_int(cls, v: int | None, info: ValidationInfo) -> int | None:
-        if v is not None and v <= 0:
-            raise ValueError(f"{info.field_name} must be greater than 0 (use None for no limit).")
-        return v
-
-    @field_validator("allowed_file_types")
-    @classmethod
-    def validate_allowed_file_types(cls, v: list[str] | None) -> list[str] | None:
-        if v is not None and len(v) == 0:
-            raise ValueError("allowed_file_types cannot be empty; use None to allow all types.")
-        return v
+    max_file_size: int | None = Field(default=1024, gt=0, description="in Megabytes")
+    min_file_size: int | None = Field(default=None, gt=0, description="in Megabytes")
+    max_total_file_size: int | None = Field(default=None, gt=0, description="in Megabytes")
+    max_number_of_files: int | None = Field(default=1, gt=0)
+    min_number_of_files: int | None = Field(default=None, gt=0)
+    allowed_file_types: list[str] | None = Field(default=None, min_length=1)
 
     @model_validator(mode="after")
     def validate_ranges(self) -> Self:
@@ -130,19 +112,12 @@ class RequestDict(TypedDict, total=False):
 
 
 class RequestConfig(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", frozen=True)
 
-    timeout: int = Field(default=30_000)
-    limit: int = Field(default=5)
+    timeout: int = Field(default=30_000, ge=0)
+    limit: int = Field(default=5, ge=0)
     headers: dict[str, str] | None = Field(default=None)
     with_credentials: bool = Field(default=False)
-
-    @field_validator("timeout", "limit")
-    @classmethod
-    def validate_non_negative_int(cls, v: int, info: ValidationInfo) -> int:
-        if v < 0:
-            raise ValueError(f"{info.field_name} cannot be negative.")
-        return v
 
 
 class ThumbnailDict(TypedDict, total=False):
@@ -153,28 +128,24 @@ class ThumbnailDict(TypedDict, total=False):
 
 
 class ThumbnailConfig(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", frozen=True)
 
-    width: int | None = Field(default=280)
-    height: int | None = Field(default=None)
+    width: int | None = Field(default=280, gt=0)
+    height: int | None = Field(default=None, gt=0)
     type: ThumbnailType = Field(default="image/jpeg")
     wait_before_upload: bool = Field(default=False)
 
-    @field_validator("width", "height")
+    @model_validator(mode="before")
     @classmethod
-    def validate_positive_int(cls, v: int | None, info: ValidationInfo) -> int | None:
-        if v is not None and v <= 0:
-            raise ValueError(f"{info.field_name} must be greater than 0.")
-        return v
+    def drop_default_width_for_height(cls, data: object) -> object:
+        # Uppy scales thumbnails from one dimension, so a height given without a width
+        # replaces the default width instead of conflicting with it.
+        if isinstance(data, dict) and data.get("height") is not None and "width" not in data:
+            return {**data, "width": None}
+        return data
 
     @model_validator(mode="after")
-    def resolve_dimensions(self) -> Self:
-        if (
-            "height" in self.model_fields_set
-            and self.height is not None
-            and "width" not in self.model_fields_set
-        ):
-            self.width = None
+    def validate_single_dimension(self) -> Self:
         if self.width is not None and self.height is not None:
             raise ValueError(
                 "Specify either `width` or `height` in `ThumbnailConfig`, not both "
@@ -191,7 +162,7 @@ class StatusBarDict(TypedDict, total=False):
 
 
 class StatusBarConfig(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", frozen=True)
 
     hide_upload_button: bool = Field(default=False)
     hide_progress_details: bool = Field(default=False)
@@ -213,7 +184,7 @@ class DashboardDict(TypedDict, total=False):
 
 
 class DashboardConfig(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", frozen=True)
 
     selection_type: SelectionType = Field(default="files")
     native_camera: NativeCameraMode | None = Field(default=None)
@@ -240,22 +211,43 @@ class DashboardConfig(BaseModel):
         return self
 
 
+def _toggle_kind(value: object) -> str:
+    return "bool" if isinstance(value, bool) else "config"
+
+
+# `thumbnail` and `status_bar` take a bool or a config block. The discriminator picks one branch,
+# so an invalid block reports only its own errors instead of an extra "Input should be a valid
+# boolean" from the other branch.
+_ThumbnailToggle = Annotated[
+    Annotated[bool, Tag("bool")] | Annotated[ThumbnailConfig, Tag("config")],
+    Discriminator(_toggle_kind),
+]
+_StatusBarToggle = Annotated[
+    Annotated[bool, Tag("bool")] | Annotated[StatusBarConfig, Tag("config")],
+    Discriminator(_toggle_kind),
+]
+
+
+def _mb_to_bytes(value: int | None) -> int | None:
+    return value * 1024**2 if value is not None else None
+
+
 class UploadConfig(BaseModel):
-    model_config = ConfigDict(extra="forbid", validate_by_name=True, validate_by_alias=True)
+    model_config = ConfigDict(extra="forbid", frozen=True)
 
     id: str = Field(default="uppy5-uploader")
-    upload_url: str = Field(alias="uploadUrl")
-    upload_id: str | None = Field(default=None, alias="uploadId")
-    auto_proceed: bool = Field(default=False, alias="autoProceed")
-    auto_clear_on_complete: bool = Field(default=False, alias="autoClearOnComplete")
-    allow_multiple_upload_batches: bool = Field(default=True, alias="allowMultipleUploadBatches")
+    upload_url: str
+    upload_id: str | None = Field(default=None)
+    auto_proceed: bool = Field(default=False)
+    auto_clear_on_complete: bool = Field(default=False)
+    allow_multiple_upload_batches: bool = Field(default=True)
     disabled: bool = Field(default=False)
     theme: ThemeMode = Field(default="auto")
     size: SizeConfig = Field(default_factory=SizeConfig)
     restrictions: RestrictionsConfig = Field(default_factory=RestrictionsConfig)
     request: RequestConfig = Field(default_factory=RequestConfig)
-    thumbnail: Literal[False] | ThumbnailConfig = Field(default=False)
-    status_bar: Literal[False] | StatusBarConfig = Field(default=True, validate_default=True)
+    thumbnail: _ThumbnailToggle = Field(default=False)
+    status_bar: _StatusBarToggle = Field(default=True)
     dashboard: DashboardConfig = Field(default_factory=DashboardConfig)
     locale: LocaleStringConfig | None = Field(default=None)
 
@@ -263,20 +255,6 @@ class UploadConfig(BaseModel):
     @classmethod
     def default_when_none(cls, v: object) -> object:
         return {} if v is None else v
-
-    @field_validator("thumbnail", mode="before")
-    @classmethod
-    def parse_thumbnail(cls, v: object) -> object:
-        if isinstance(v, bool):
-            return ThumbnailConfig() if v else False
-        return v
-
-    @field_validator("status_bar", mode="before")
-    @classmethod
-    def parse_status_bar(cls, v: object) -> object:
-        if isinstance(v, bool):
-            return StatusBarConfig() if v else False
-        return v
 
     @model_validator(mode="after")
     def validate_cross_options(self) -> Self:
@@ -293,7 +271,7 @@ class UploadConfig(BaseModel):
                 "`show_remove_button_after_complete=True` cannot be combined with "
                 "`auto_clear_on_complete=True`."
             )
-        if not self.dashboard.show_selected_files and isinstance(self.thumbnail, ThumbnailConfig):
+        if not self.dashboard.show_selected_files and self.thumbnail is not False:
             raise ValueError("`thumbnail` cannot be enabled when `show_selected_files=False`.")
         if (
             self.dashboard.hide_drag_over_hint
@@ -303,16 +281,17 @@ class UploadConfig(BaseModel):
             raise ValueError("`locale.drop_hint` cannot be set when `hide_drag_over_hint=True`.")
         return self
 
-    def to_component_props(self) -> dict[str, object]:
+    def to_component_props(self) -> dict[str, Any]:
         r = self.restrictions
         req = self.request
         dash = self.dashboard
-        thumb = self.thumbnail
-        sb = self.status_bar
-        locale_payload = (
-            self.locale.model_dump(by_alias=True, exclude_none=True) or None
+        # A disabled block (False) still sends its defaults so the flat props keep stable values.
+        thumb = self.thumbnail if isinstance(self.thumbnail, ThumbnailConfig) else ThumbnailConfig()
+        sb = self.status_bar if isinstance(self.status_bar, StatusBarConfig) else StatusBarConfig()
+        locale = (
+            self.locale.model_dump(by_alias=True, exclude_none=True)
             if self.locale is not None
-            else None
+            else {}
         )
         return {
             "id": self.id,
@@ -324,36 +303,30 @@ class UploadConfig(BaseModel):
             "disabled": self.disabled,
             "theme": self.theme,
             "size": self.size.model_dump(),
-            "maxFileSize": r.max_file_size * 1024**2 if r.max_file_size is not None else None,
-            "minFileSize": r.min_file_size * 1024**2 if r.min_file_size is not None else None,
-            "maxTotalFileSize": (
-                r.max_total_file_size * 1024**2 if r.max_total_file_size is not None else None
-            ),
+            "maxFileSize": _mb_to_bytes(r.max_file_size),
+            "minFileSize": _mb_to_bytes(r.min_file_size),
+            "maxTotalFileSize": _mb_to_bytes(r.max_total_file_size),
             "maxNumberOfFiles": r.max_number_of_files,
             "minNumberOfFiles": r.min_number_of_files,
-            "allowedFileTypes": r.allowed_file_types,
+            # Copy mutable values so later changes to a shared config block do not leak into
+            # components that were already built from it.
+            "allowedFileTypes": (
+                list(r.allowed_file_types) if r.allowed_file_types is not None else None
+            ),
             "timeout": req.timeout,
             "limit": req.limit,
-            "headers": req.headers,
+            "headers": dict(req.headers) if req.headers is not None else None,
             "withCredentials": req.with_credentials,
-            "disableThumbnailGenerator": thumb is False,
-            "thumbnailWidth": thumb.width if isinstance(thumb, ThumbnailConfig) else 280,
-            "thumbnailHeight": thumb.height if isinstance(thumb, ThumbnailConfig) else None,
-            "thumbnailType": thumb.type if isinstance(thumb, ThumbnailConfig) else "image/jpeg",
-            "waitForThumbnailsBeforeUpload": (
-                thumb.wait_before_upload if isinstance(thumb, ThumbnailConfig) else False
-            ),
-            "disableStatusBar": sb is False,
-            "hideUploadButton": sb.hide_upload_button if isinstance(sb, StatusBarConfig) else False,
-            "hideProgressDetails": (
-                sb.hide_progress_details if isinstance(sb, StatusBarConfig) else False
-            ),
-            "hideProgressAfterFinish": (
-                sb.hide_progress_after_finish if isinstance(sb, StatusBarConfig) else False
-            ),
-            "disableDoneButton": (
-                sb.disable_done_button if isinstance(sb, StatusBarConfig) else False
-            ),
+            "disableThumbnailGenerator": self.thumbnail is False,
+            "thumbnailWidth": thumb.width,
+            "thumbnailHeight": thumb.height,
+            "thumbnailType": thumb.type,
+            "waitForThumbnailsBeforeUpload": thumb.wait_before_upload,
+            "disableStatusBar": self.status_bar is False,
+            "hideUploadButton": sb.hide_upload_button,
+            "hideProgressDetails": sb.hide_progress_details,
+            "hideProgressAfterFinish": sb.hide_progress_after_finish,
+            "disableDoneButton": sb.disable_done_button,
             "fileManagerSelectionType": dash.selection_type,
             "showNativePhotoCameraButton": dash.native_camera in ("photo", "both"),
             "showNativeVideoCameraButton": dash.native_camera in ("video", "both"),
@@ -365,5 +338,5 @@ class UploadConfig(BaseModel):
             "note": dash.note,
             "disableInformer": dash.disable_informer,
             "hideDragOverHint": dash.hide_drag_over_hint,
-            "localeString": locale_payload,
+            "localeString": locale or None,
         }

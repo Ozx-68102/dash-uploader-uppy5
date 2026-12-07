@@ -68,13 +68,13 @@ def Upload(
         (MB), ``max_total_file_size`` (MB), ``max_number_of_files`` (default 1),
         ``min_number_of_files``, and ``allowed_file_types``. Defaults to None.
     request : RequestConfig or RequestDict or None
-        XHRUpload transport settings: ``timeout`` (ms, default 30000; ``0`` disables stall timeout),
+        Upload request settings: ``timeout`` (ms, default 30000; ``0`` disables stall timeout),
         ``limit`` (max concurrent uploads, default 5), ``headers``, and ``with_credentials``.
         Defaults to None.
     thumbnail : bool or ThumbnailConfig or ThumbnailDict
         Image thumbnail generator control. Pass ``False`` to disable thumbnails, ``True`` to enable
-        with defaults (280px JPEG), or a ``ThumbnailConfig`` / dict (``width``, ``height``, ``type``,
-        ``wait_before_upload``) to customize. Defaults to False.
+        with defaults (280px JPEG), or a ``ThumbnailConfig`` / dict (``width``, ``height``,
+        ``type``, ``wait_before_upload``) to customize. Defaults to False.
     status_bar : bool or StatusBarConfig or StatusBarDict
         Dashboard status bar control. Pass ``False`` to disable the status bar, ``True`` to enable
         with defaults, or a ``StatusBarConfig`` / dict (``hide_upload_button``,
@@ -88,9 +88,8 @@ def Upload(
         ``hide_drag_over_hint`` (experimental). Defaults to None.
     locale : LocaleStringConfig or LocaleStringDict or None
         Partial Dashboard label overrides (``drop_paste_files``, ``drop_paste_folders``,
-        ``drop_paste_both``, ``browse_files``, ``browse_folders``, ``drop_hint``; camelCase aliases
-        such as ``dropPasteFiles`` are also accepted). Omitted keys keep Uppy defaults.
-        Defaults to None.
+        ``drop_paste_both``, ``browse_files``, ``browse_folders``, ``drop_hint``). Omitted keys
+        keep Uppy defaults. Defaults to None.
 
     Returns
     -------

@@ -1,5 +1,6 @@
+from collections.abc import Collection, Mapping
 from inspect import Parameter, Signature
-from typing import TypedDict, Unpack
+from typing import Any, TypedDict, Unpack
 from uuid import uuid4
 
 from pydantic.fields import FieldInfo
@@ -28,8 +29,8 @@ from dash_uploader_uppy5.models import (
 )
 from dash_uploader_uppy5.utils import update_upload_uri
 
-DEFAULT_UPLOAD_ID = "uppy5-uploader"
-DEFAULT_UPLOAD_LITE_ID = "uppy5-uploader-lite"
+_DEFAULT_UPLOAD_ID: str = UploadConfig.model_fields["id"].default
+_DEFAULT_UPLOAD_LITE_ID = f"{_DEFAULT_UPLOAD_ID}-lite"
 
 
 class _UploadOptions(TypedDict, total=False):
@@ -62,21 +63,26 @@ class _UploadLiteOptions(TypedDict, total=False):
     locale: LocaleStringConfig | LocaleStringDict | None
 
 
-_LITE_RESTRICTION_KEYS = frozenset({"max_file_size", "max_number_of_files", "allowed_file_types"})
-_LITE_DASHBOARD_KEYS = frozenset({"selection_type", "note"})
-_LITE_FIELD_SOURCES: dict[str, FieldInfo] = {
-    "upload_id": UploadConfig.model_fields["upload_id"],
-    "max_file_size": RestrictionsConfig.model_fields["max_file_size"],
-    "max_number_of_files": RestrictionsConfig.model_fields["max_number_of_files"],
-    "allowed_file_types": RestrictionsConfig.model_fields["allowed_file_types"],
-    "selection_type": DashboardConfig.model_fields["selection_type"],
-    "auto_proceed": UploadConfig.model_fields["auto_proceed"],
-    "size": UploadConfig.model_fields["size"],
-    "theme": UploadConfig.model_fields["theme"],
-    "note": DashboardConfig.model_fields["note"],
-    "disabled": UploadConfig.model_fields["disabled"],
-    "locale": UploadConfig.model_fields["locale"],
+# Where each UploadLite() option lives in UploadConfig: None for a top-level field, otherwise the
+# name of the config block that holds it. Defaults in the signature come from that model field.
+_LITE_FIELD_GROUPS: dict[str, str | None] = {
+    "upload_id": None,
+    "max_file_size": "restrictions",
+    "max_number_of_files": "restrictions",
+    "allowed_file_types": "restrictions",
+    "selection_type": "dashboard",
+    "auto_proceed": None,
+    "size": None,
+    "theme": None,
+    "note": "dashboard",
+    "disabled": None,
+    "locale": None,
 }
+
+
+def _lite_field_info(name: str, group: str | None) -> FieldInfo:
+    model = UploadConfig if group is None else UploadConfig.model_fields[group].annotation
+    return model.model_fields[name]
 
 
 def _get_public_default(field_info: FieldInfo) -> object:
@@ -115,19 +121,33 @@ def _build_signature(
     return Signature(params)
 
 
-def _create_component(id: str, raw_options: dict[str, object]) -> DashUploaderUppy5:
-    upload_id = raw_options.pop("upload_id", None) or str(uuid4())
+def _check_option_names(
+    fn_name: str, kwargs: Mapping[str, object], allowed: Collection[str]
+) -> None:
+    unexpected = sorted(set(kwargs) - set(allowed))
+    if unexpected:
+        names = ", ".join(repr(k) for k in unexpected)
+        raise TypeError(f"{fn_name}() got unexpected keyword argument(s): {names}")
+
+
+def _create_component(id: str, options: dict[str, Any]) -> DashUploaderUppy5:
     upload_url = update_upload_uri(
         pathname_prefix=settings.requests_pathname_prefix, upload_api=settings.upload_api
     )
+    # Internal values go last so no caller option can replace the configured URL or session ID.
     config = UploadConfig.model_validate(
-        {"id": id, "uploadUrl": upload_url, "uploadId": upload_id, **raw_options}
+        {
+            **options,
+            "id": id,
+            "upload_url": upload_url,
+            "upload_id": options.get("upload_id") or str(uuid4()),
+        }
     )
     return DashUploaderUppy5(**config.to_component_props())
 
 
 def Upload(
-    id: str = DEFAULT_UPLOAD_ID,
+    id: str = _DEFAULT_UPLOAD_ID,
     **kwargs: Unpack[_UploadOptions],
 ) -> DashUploaderUppy5:
     """
@@ -161,13 +181,13 @@ def Upload(
         (MB), ``max_total_file_size`` (MB), ``max_number_of_files`` (default 1),
         ``min_number_of_files``, and ``allowed_file_types``. Defaults to None.
     request : RequestConfig or RequestDict or None
-        XHRUpload transport settings: ``timeout`` (ms, default 30000; ``0`` disables stall timeout),
+        Upload request settings: ``timeout`` (ms, default 30000; ``0`` disables stall timeout),
         ``limit`` (max concurrent uploads, default 5), ``headers``, and ``with_credentials``.
         Defaults to None.
     thumbnail : bool or ThumbnailConfig or ThumbnailDict
         Image thumbnail generator control. Pass ``False`` to disable thumbnails, ``True`` to enable
-        with defaults (280px JPEG), or a ``ThumbnailConfig`` / dict (``width``, ``height``, ``type``,
-        ``wait_before_upload``) to customize. Defaults to False.
+        with defaults (280px JPEG), or a ``ThumbnailConfig`` / dict (``width``, ``height``,
+        ``type``, ``wait_before_upload``) to customize. Defaults to False.
     status_bar : bool or StatusBarConfig or StatusBarDict
         Dashboard status bar control. Pass ``False`` to disable the status bar, ``True`` to enable
         with defaults, or a ``StatusBarConfig`` / dict (``hide_upload_button``,
@@ -181,20 +201,20 @@ def Upload(
         ``hide_drag_over_hint`` (experimental). Defaults to None.
     locale : LocaleStringConfig or LocaleStringDict or None
         Partial Dashboard label overrides (``drop_paste_files``, ``drop_paste_folders``,
-        ``drop_paste_both``, ``browse_files``, ``browse_folders``, ``drop_hint``; camelCase aliases
-        such as ``dropPasteFiles`` are also accepted). Omitted keys keep Uppy defaults.
-        Defaults to None.
+        ``drop_paste_both``, ``browse_files``, ``browse_folders``, ``drop_hint``). Omitted keys
+        keep Uppy defaults. Defaults to None.
 
     Returns
     -------
     DashUploaderUppy5
         Configured Dash uploader component for ``app.layout``.
     """
+    _check_option_names("Upload", kwargs, _UploadOptions.__annotations__)
     return _create_component(id, dict(kwargs))
 
 
 def UploadLite(
-    id: str = DEFAULT_UPLOAD_LITE_ID,
+    id: str = _DEFAULT_UPLOAD_LITE_ID,
     **kwargs: Unpack[_UploadLiteOptions],
 ) -> DashUploaderUppy5:
     """
@@ -237,38 +257,25 @@ def UploadLite(
     DashUploaderUppy5
         Configured Dash uploader component for ``app.layout``.
     """
-    unexpected = sorted(set(kwargs) - _LITE_FIELD_SOURCES.keys())
-    if unexpected:
-        names = ", ".join(repr(k) for k in unexpected)
-        raise TypeError(f"UploadLite() got unexpected keyword argument(s): {names}")
+    _check_option_names("UploadLite", kwargs, _UploadLiteOptions.__annotations__)
 
-    raw_options: dict[str, object] = {}
-    restrictions: dict[str, object] = {}
-    dashboard: dict[str, object] = {}
-
-    for key, value in kwargs.items():
-        if key in _LITE_RESTRICTION_KEYS:
-            restrictions[key] = value
-        elif key in _LITE_DASHBOARD_KEYS:
-            dashboard[key] = value
+    options: dict[str, Any] = {}
+    for name, value in kwargs.items():
+        group = _LITE_FIELD_GROUPS[name]
+        if group is None:
+            options[name] = value
         else:
-            raw_options[key] = value
-
-    if restrictions:
-        raw_options["restrictions"] = restrictions
-    if dashboard:
-        raw_options["dashboard"] = dashboard
-
-    return _create_component(id, raw_options)
+            options.setdefault(group, {})[name] = value
+    return _create_component(id, options)
 
 
 Upload.__signature__ = _build_signature(
-    DEFAULT_UPLOAD_ID,
+    _DEFAULT_UPLOAD_ID,
     _UploadOptions.__annotations__,
     UploadConfig.model_fields,
 )
 UploadLite.__signature__ = _build_signature(
-    DEFAULT_UPLOAD_LITE_ID,
+    _DEFAULT_UPLOAD_LITE_ID,
     _UploadLiteOptions.__annotations__,
-    _LITE_FIELD_SOURCES,
+    {name: _lite_field_info(name, group) for name, group in _LITE_FIELD_GROUPS.items()},
 )

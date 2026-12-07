@@ -7,12 +7,19 @@ import dash as _dash
 from dash_uploader_uppy5.configurator import configurator
 from dash_uploader_uppy5.models import (
     DashboardConfig,
+    DashboardDict,
     LocaleStringConfig,
+    LocaleStringDict,
     RequestConfig,
+    RequestDict,
     RestrictionsConfig,
+    RestrictionsDict,
     SizeConfig,
+    SizeDict,
     StatusBarConfig,
+    StatusBarDict,
     ThumbnailConfig,
+    ThumbnailDict,
     UploadConfig,
 )
 from dash_uploader_uppy5.upload import Upload, UploadLite
@@ -25,12 +32,19 @@ from .build._imports_ import __all__ as build_all
 # Defines all exposed APIs of this package.
 __all__ = [
     "DashboardConfig",
+    "DashboardDict",
     "LocaleStringConfig",
+    "LocaleStringDict",
     "RequestConfig",
+    "RequestDict",
     "RestrictionsConfig",
+    "RestrictionsDict",
     "SizeConfig",
+    "SizeDict",
     "StatusBarConfig",
+    "StatusBarDict",
     "ThumbnailConfig",
+    "ThumbnailDict",
     "Upload",
     "UploadConfig",
     "UploadHandler",
