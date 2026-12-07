@@ -1,25 +1,13 @@
 import Uppy from "@uppy/core";
 import "@uppy/xhr-upload";
 import {useEffect, useRef} from "react";
-import {UppyCore, UppyXHRUpload} from "../types/Uploader";
+import {UppyCore} from "../types/Uploader";
 import {buildUppyCoreOptions} from "../utils/createUppy";
 
-const areHeadersEqual = (a?: Record<string, string>, b?: Record<string, string>): boolean => {
-  if (a === b) return true;
-  if (!a || !b) return false;
-  const aKeys = Object.keys(a);
-  const bKeys = Object.keys(b);
-  if (aKeys.length !== bKeys.length) return false;
-  return aKeys.every((key) => Object.hasOwn(b, key) && a[key] === b[key]);
-};
-
-export const useSyncUppyCoreOptions = (uppy: Uppy, props: UppyCore & UppyXHRUpload) => {
+export const useSyncUppyCoreOptions = (uppy: Uppy, props: UppyCore) => {
   const {
     uploadUrl,
     uploadId,
-    timeout,
-    headers,
-    withCredentials,
     autoProceed,
     allowMultipleUploadBatches,
     maxFileSize,
@@ -37,25 +25,12 @@ export const useSyncUppyCoreOptions = (uppy: Uppy, props: UppyCore & UppyXHRUplo
     uppy.setMeta({uploadId});
   }, [uppy, uploadId]);
 
-  const prevXHRRef = useRef({uploadUrl, timeout, headers, withCredentials});
+  const prevUploadUrlRef = useRef(uploadUrl);
   useEffect(() => {
-    const prev = prevXHRRef.current;
-    if (
-      prev.uploadUrl === uploadUrl &&
-      prev.timeout === timeout &&
-      prev.withCredentials === withCredentials &&
-      areHeadersEqual(prev.headers, headers)
-    ) {
-      return;
-    }
-    prevXHRRef.current = {uploadUrl, timeout, headers, withCredentials};
-    uppy.getPlugin("XHRUpload")?.setOptions({
-      endpoint: uploadUrl,
-      timeout: timeout ?? 30_000,
-      headers: headers ?? {},
-      withCredentials: withCredentials ?? false,
-    });
-  }, [uppy, uploadUrl, timeout, headers, withCredentials]);
+    if (prevUploadUrlRef.current === uploadUrl) return;
+    prevUploadUrlRef.current = uploadUrl;
+    uppy.getPlugin("XHRUpload")?.setOptions({endpoint: uploadUrl});
+  }, [uppy, uploadUrl]);
 
   const didMountOptionsRef = useRef(false);
   useEffect(() => {

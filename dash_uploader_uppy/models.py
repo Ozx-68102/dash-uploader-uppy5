@@ -104,22 +104,6 @@ class RestrictionsConfig(BaseModel):
         return self
 
 
-class RequestDict(TypedDict, total=False):
-    timeout: int
-    limit: int
-    headers: dict[str, str] | None
-    with_credentials: bool
-
-
-class RequestConfig(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
-    timeout: int = Field(default=30_000, ge=0)
-    limit: int = Field(default=5, ge=0)
-    headers: dict[str, str] | None = Field(default=None)
-    with_credentials: bool = Field(default=False)
-
-
 class ThumbnailDict(TypedDict, total=False):
     width: int | None
     height: int | None
@@ -245,13 +229,12 @@ class UploadConfig(BaseModel):
     theme: ThemeMode = Field(default="auto")
     size: SizeConfig = Field(default_factory=SizeConfig)
     restrictions: RestrictionsConfig = Field(default_factory=RestrictionsConfig)
-    request: RequestConfig = Field(default_factory=RequestConfig)
     thumbnail: _ThumbnailToggle = Field(default=False)
     status_bar: _StatusBarToggle = Field(default=True)
     dashboard: DashboardConfig = Field(default_factory=DashboardConfig)
     locale: LocaleStringConfig | None = Field(default=None)
 
-    @field_validator("size", "restrictions", "request", "dashboard", mode="before")
+    @field_validator("size", "restrictions", "dashboard", mode="before")
     @classmethod
     def default_when_none(cls, v: object) -> object:
         return {} if v is None else v
@@ -283,7 +266,6 @@ class UploadConfig(BaseModel):
 
     def to_component_props(self) -> dict[str, Any]:
         r = self.restrictions
-        req = self.request
         dash = self.dashboard
         # A disabled block (False) still sends its defaults so the flat props keep stable values.
         thumb = self.thumbnail if isinstance(self.thumbnail, ThumbnailConfig) else ThumbnailConfig()
@@ -313,10 +295,6 @@ class UploadConfig(BaseModel):
             "allowedFileTypes": (
                 list(r.allowed_file_types) if r.allowed_file_types is not None else None
             ),
-            "timeout": req.timeout,
-            "limit": req.limit,
-            "headers": dict(req.headers) if req.headers is not None else None,
-            "withCredentials": req.with_credentials,
             "disableThumbnailGenerator": self.thumbnail is False,
             "thumbnailWidth": thumb.width,
             "thumbnailHeight": thumb.height,

@@ -153,28 +153,6 @@ export interface UppyCore {
   uploadId?: string;
 }
 
-export interface UppyXHRUpload {
-  /**
-   * Upload stall timeout in milliseconds (`0` disables timeout)
-   */
-  timeout?: number;
-
-  /**
-   * Maximum number of concurrent file uploads (`0` for no limit)
-   */
-  limit?: number;
-
-  /**
-   * Custom HTTP headers sent with each upload request
-   */
-  headers?: Record<string, string>;
-
-  /**
-   * Send cookies and authorization headers on cross-origin upload requests
-   */
-  withCredentials?: boolean;
-}
-
 export interface UppyDashboard {
   /**
    * Enabling this option makes the Dashboard grayed-out and non-interactive.
@@ -408,11 +386,6 @@ export interface Triggers {
   retryStatus?: TriggerStatus;
 }
 
-type Props = UppyCore &
-  UppyXHRUpload &
-  UppyDashboard &
-  UppyCallbacks &
-  DashComponentProps &
-  Triggers;
+type Props = UppyCore & UppyDashboard & UppyCallbacks & DashComponentProps & Triggers;
 
 export default Props;

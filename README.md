@@ -86,7 +86,7 @@ if __name__ == '__main__':
 
 ## API Parameters
 
-`du.UploadLite` exposes common options directly for everyday setups. `du.Upload` groups full Uppy controls into modular config blocks (`restrictions`, `request`, `thumbnail`, `status_bar`, `dashboard`, `locale`), accepting either a Pydantic `*Config` instance or a `dict`. Both functions render the same Uppy `Dashboard`, share identical defaults, and support the same callback and trigger properties. Config blocks are frozen Pydantic models, so one instance can be passed to several uploaders.
+`du.UploadLite` exposes common options directly for everyday setups. `du.Upload` groups full Uppy controls into modular config blocks (`restrictions`, `thumbnail`, `status_bar`, `dashboard`, `locale`), accepting either a Pydantic `*Config` instance or a `dict`. Both functions render the same Uppy `Dashboard`, share identical defaults, and support the same callback and trigger properties. Config blocks are frozen Pydantic models, so one instance can be passed to several uploaders.
 
 ### `du.UploadLite`
 
@@ -112,14 +112,11 @@ du.Upload(
     id="uploader",
     auto_proceed=False,
     restrictions=du.RestrictionsConfig(max_file_size=500, max_number_of_files=5),
-    request=du.RequestConfig(timeout=60_000, headers={"X-Requested-With": "XMLHttpRequest"}),
     thumbnail=True,
     status_bar=du.StatusBarConfig(hide_progress_after_finish=True),
     dashboard=du.DashboardConfig(selection_type="both", show_remove_button_after_complete=True),
 )
 ```
-
-When `app.layout` is a component tree, Dash builds it once at startup and serves the same tree to every visitor. Do not put per-user values such as CSRF or session tokens into `headers` there. Build the layout in a function (`app.layout = serve_layout`) or set `headers` from a callback (see [Updating options from callbacks](#updating-options-from-callbacks)).
 
 | Parameter                       | Type in Python                                   | Default            | Description                                                                                                                                      |
 |---------------------------------|--------------------------------------------------|--------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -132,7 +129,6 @@ When `app.layout` is a component tree, Dash builds it once at startup and serves
 | `theme`                         | `Literal["auto", "light", "dark"]`               | `"auto"`           | Dashboard color theme (`"auto"` follows system preference).                                                                                      |
 | `size`                          | `SizeConfig \| SizeDict \| None`                 | `None`             | Dashboard dimensions (`width`, `height`). `None` expands to `{"width": "100%", "height": "100%"}` (accepts `int` pixels or CSS length strings).  |
 | `restrictions`                  | `RestrictionsConfig \| RestrictionsDict \| None` | `None`             | Client-side file size, count, and type rules. `None` uses `RestrictionsConfig()` defaults (`1024` MB max size, `1` file).                        |
-| `request`                       | `RequestConfig \| RequestDict \| None`           | `None`             | Upload request timeout, concurrency limit, custom headers, and credentials. `None` uses `RequestConfig()` defaults.                              |
 | `thumbnail`                     | `bool \| ThumbnailConfig \| ThumbnailDict`       | `False`            | `False` disables thumbnail generation, `True` enables default 280px JPEG thumbnails, or pass `ThumbnailConfig` / `dict` to customize.            |
 | `status_bar`                    | `bool \| StatusBarConfig \| StatusBarDict`       | `True`             | `False` disables the status bar completely, `True` enables defaults, or pass `StatusBarConfig` / `dict` to customize status bar controls.        |
 | `dashboard`                     | `DashboardConfig \| DashboardDict \| None`       | `None`             | Selection mode, mobile camera buttons, file list options, retry/cancel buttons, note, notification bar, and drag-over hint.                      |
@@ -152,15 +148,6 @@ All size fields are positive integers in **Megabytes** (`None` removes the limit
 | `max_number_of_files` | `int \| None`       | `1`     | Maximum number of files that can be selected.                                        |
 | `min_number_of_files` | `int \| None`       | `None`  | Minimum number of files required before starting upload.                             |
 | `allowed_file_types`  | `list[str] \| None` | `None`  | Non-empty list of MIME wildcards (`"image/*"`), MIME types, or extensions (`".jpg"`).|
-
-#### `du.RequestConfig`
-
-| Field              | Type                      | Default | Description                                                                         |
-|--------------------|---------------------------|---------|-------------------------------------------------------------------------------------|
-| `timeout`          | `int`                     | `30000` | Upload stall timeout in milliseconds (`0` disables timeout).                        |
-| `limit`            | `int`                     | `5`     | Maximum concurrent file uploads (`0` for no limit). Applied when component mounts.  |
-| `headers`          | `dict[str, str] \| None`  | `None`  | Custom HTTP headers sent with each upload request.                                  |
-| `with_credentials` | `bool`                    | `False` | Send cookies and authorization headers on cross-origin upload requests.             |
 
 #### `du.ThumbnailConfig`
 
@@ -271,7 +258,6 @@ A callback can change these props on a live uploader, for example `Output("uploa
 | `autoProceed`                                                          | `auto_proceed`                                    |
 | `maxFileSize`, `minFileSize`, `maxTotalFileSize` (bytes)               | `restrictions.*_file_size` (MB)                   |
 | `maxNumberOfFiles`, `minNumberOfFiles`, `allowedFileTypes`             | the same fields in `restrictions`                 |
-| `headers`, `withCredentials`, `timeout`                                | the same fields in `request`                      |
 
 ### Migrating from 0.4
 

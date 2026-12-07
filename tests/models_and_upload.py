@@ -10,7 +10,6 @@ from dash_uploader_uppy.models import (
     DashboardConfig,
     LocaleStringConfig,
     NativeCameraMode,
-    RequestConfig,
     RestrictionsConfig,
     SizeConfig,
     StatusBarConfig,
@@ -25,7 +24,6 @@ def test_submodel_defaults_and_component_prop_flattening() -> None:
     cfg = UploadConfig(upload_url="/api/uppy-uploader", upload_id="u-1")
     assert cfg.id == "uppy-uploader"
     assert cfg.restrictions == RestrictionsConfig(max_file_size=1024, max_number_of_files=1)
-    assert cfg.request == RequestConfig(timeout=30_000, limit=5)
     assert cfg.size == SizeConfig(width="100%", height="100%")
     assert cfg.thumbnail is False
     assert cfg.status_bar is True
@@ -187,18 +185,12 @@ def test_invalid_toggle_block_reports_a_single_error() -> None:
         ("both", True, True),
     ],
 )
-def test_dashboard_request_size_and_locale_blocks(
+def test_dashboard_size_and_locale_blocks(
     camera_mode: NativeCameraMode | None, expected_photo: bool, expected_video: bool
 ) -> None:
     from_models = du.Upload(
         upload_id="s1",
         size=SizeConfig(width=480, height="60vh"),
-        request=RequestConfig(
-            timeout=0,
-            limit=2,
-            headers={"Authorization": "Bearer secret"},
-            with_credentials=True,
-        ),
         dashboard=DashboardConfig(
             selection_type="both",
             native_camera=camera_mode,
@@ -214,12 +206,6 @@ def test_dashboard_request_size_and_locale_blocks(
     from_dicts = du.Upload(
         upload_id="s1",
         size={"width": 480, "height": "60vh"},
-        request={
-            "timeout": 0,
-            "limit": 2,
-            "headers": {"Authorization": "Bearer secret"},
-            "with_credentials": True,
-        },
         dashboard={
             "selection_type": "both",
             "native_camera": camera_mode,
@@ -234,10 +220,6 @@ def test_dashboard_request_size_and_locale_blocks(
     )
     assert vars(from_models) == vars(from_dicts)
     props = vars(from_models)
-    assert props["timeout"] == 0
-    assert props["limit"] == 2
-    assert props["headers"] == {"Authorization": "Bearer secret"}
-    assert props["withCredentials"] is True
     assert props["showNativePhotoCameraButton"] is expected_photo
     assert props["showNativeVideoCameraButton"] is expected_video
     assert props["localeString"] == {"dropPasteFiles": "Drop here", "dropHint": "Release files"}
@@ -246,7 +228,6 @@ def test_dashboard_request_size_and_locale_blocks(
         du.Upload(
             size=None,
             restrictions=None,
-            request=None,
             dashboard=None,
             locale={},
         )
@@ -257,17 +238,13 @@ def test_dashboard_request_size_and_locale_blocks(
 
 def test_config_blocks_are_frozen_and_props_do_not_share_mutable_values() -> None:
     restrictions = RestrictionsConfig(allowed_file_types=[".csv"])
-    request = RequestConfig(headers={"X-Token": "a"})
     with pytest.raises(ValidationError, match="Instance is frozen"):
         restrictions.max_file_size = -5  # type: ignore[misc]
 
-    props = vars(du.Upload(restrictions=restrictions, request=request))
+    props = vars(du.Upload(restrictions=restrictions))
     assert restrictions.allowed_file_types is not None
-    assert request.headers is not None
     restrictions.allowed_file_types.append(".exe")
-    request.headers["X-Other"] = "b"
     assert props["allowedFileTypes"] == [".csv"]
-    assert props["headers"] == {"X-Token": "a"}
 
 
 @pytest.mark.parametrize(
@@ -302,9 +279,6 @@ def test_config_blocks_are_frozen_and_props_do_not_share_mutable_values() -> Non
             },
             "`max_total_file_size` must be at least",
         ),
-        ({"request": {"timeout": -1}}, "greater than or equal to 0"),
-        ({"request": {"limit": -1}}, "greater than or equal to 0"),
-        ({"request": {"headers": {"X-Token": 123}}}, "valid string"),
         ({"thumbnail": {"width": 0}}, "greater than 0"),
         ({"thumbnail": {"height": -5}}, "greater than 0"),
         ({"thumbnail": {"type": "image/gif"}}, "Input should be 'image/jpeg'"),
@@ -346,6 +320,7 @@ def test_config_blocks_are_frozen_and_props_do_not_share_mutable_values() -> Non
             "`locale.drop_hint` cannot be set when `hide_drag_over_hint=True`",
         ),
         ({"unknown_option": True}, "Extra inputs are not permitted"),
+        ({"request": {"timeout": 0}}, "Extra inputs are not permitted"),
         ({"size": {"invalid_key": 100}}, "Extra inputs are not permitted"),
         ({"locale": {"dropPasteFiles": "camelCase"}}, "Extra inputs are not permitted"),
         ({"dashboard": {"unknown_flag": True}}, "Extra inputs are not permitted"),
@@ -405,7 +380,6 @@ def test_signatures_exports_and_stub_stay_in_sync() -> None:
         "Size",
         "LocaleString",
         "Restrictions",
-        "Request",
         "Thumbnail",
         "StatusBar",
         "Dashboard",

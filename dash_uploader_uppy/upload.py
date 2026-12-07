@@ -13,8 +13,6 @@ from dash_uploader_uppy.models import (
     DashboardDict,
     LocaleStringConfig,
     LocaleStringDict,
-    RequestConfig,
-    RequestDict,
     RestrictionsConfig,
     RestrictionsDict,
     SelectionType,
@@ -42,7 +40,6 @@ class _UploadOptions(TypedDict, total=False):
     theme: ThemeMode
     size: SizeConfig | SizeDict | None
     restrictions: RestrictionsConfig | RestrictionsDict | None
-    request: RequestConfig | RequestDict | None
     thumbnail: bool | ThumbnailConfig | ThumbnailDict
     status_bar: bool | StatusBarConfig | StatusBarDict
     dashboard: DashboardConfig | DashboardDict | None
@@ -180,10 +177,6 @@ def Upload(
         Client-side file selection rules: ``max_file_size`` (MB, default 1024), ``min_file_size``
         (MB), ``max_total_file_size`` (MB), ``max_number_of_files`` (default 1),
         ``min_number_of_files``, and ``allowed_file_types``. Defaults to None.
-    request : RequestConfig or RequestDict or None
-        Upload request settings: ``timeout`` (ms, default 30000; ``0`` disables stall timeout),
-        ``limit`` (max concurrent uploads, default 5), ``headers``, and ``with_credentials``.
-        Defaults to None.
     thumbnail : bool or ThumbnailConfig or ThumbnailDict
         Image thumbnail generator control. Pass ``False`` to disable thumbnails, ``True`` to enable
         with defaults (280px JPEG), or a ``ThumbnailConfig`` / dict (``width``, ``height``,

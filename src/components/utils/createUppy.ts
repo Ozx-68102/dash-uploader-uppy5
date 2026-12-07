@@ -1,6 +1,6 @@
 import Uppy from "@uppy/core";
 import XHRUpload from "@uppy/xhr-upload";
-import {UppyCore, UppyXHRUpload} from "../types/Uploader";
+import {UppyCore} from "../types/Uploader";
 
 export const buildUppyCoreOptions = (props: Omit<UppyCore, "uploadUrl" | "uploadId">) => ({
   autoProceed: props.autoProceed ?? false,
@@ -15,17 +15,8 @@ export const buildUppyCoreOptions = (props: Omit<UppyCore, "uploadUrl" | "upload
   },
 });
 
-export const buildXHRUploadOptions = (props: Pick<UppyCore, "uploadUrl"> & UppyXHRUpload) => ({
-  endpoint: props.uploadUrl,
-  fieldName: "file",
-  timeout: props.timeout ?? 30_000,
-  limit: props.limit ?? 5,
-  headers: props.headers ?? {},
-  withCredentials: props.withCredentials ?? false,
-});
-
-const createUppy = (props: UppyCore & UppyXHRUpload) => {
-  const {uploadUrl, uploadId, timeout, limit, headers, withCredentials, ...coreOptions} = props;
+const createUppy = (props: UppyCore) => {
+  const {uploadUrl: endpoint, uploadId, ...coreOptions} = props;
 
   const uppy = new Uppy({
     ...buildUppyCoreOptions(coreOptions),
@@ -50,7 +41,10 @@ const createUppy = (props: UppyCore & UppyXHRUpload) => {
     }
   });
 
-  uppy.use(XHRUpload, buildXHRUploadOptions({uploadUrl, timeout, limit, headers, withCredentials}));
+  uppy.use(XHRUpload, {
+    endpoint,
+    fieldName: "file",
+  });
 
   return uppy;
 };
