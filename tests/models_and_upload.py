@@ -242,9 +242,6 @@ def test_dashboard_size_and_locale_blocks(
     assert reset["localeString"] is None
     assert vars(du.Upload(locale=None))["localeString"] is None
 
-    with pytest.raises(ValidationError, match="greater than 0"):
-        SizeConfig(width=0)
-
 
 def test_config_blocks_are_frozen_and_props_do_not_share_mutable_values() -> None:
     restrictions = RestrictionsConfig(allowed_file_types=[".csv"])

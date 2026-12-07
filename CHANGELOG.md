@@ -36,8 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   4e74f980, 9e8fd276)
 - Construct custom `UploadHandler` subclasses with `preserve_last_modified` and `preserve_relative_path` keyword
   arguments; a subclass that overrides `__init__` must accept them (327a6ef4)
-- Stop exporting `du.UploadConfig`, and reject `SizeConfig` integer `width` or `height` values that are not positive
-  (ae971632)
+- Stop exporting `du.UploadConfig` (ae971632)
 
 ### Fixed
 

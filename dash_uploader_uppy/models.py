@@ -24,8 +24,8 @@ class SizeDict(TypedDict, total=False):
 class SizeConfig(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    width: Annotated[int, Field(gt=0)] | str = Field(default="100%")
-    height: Annotated[int, Field(gt=0)] | str = Field(default="100%")
+    width: int | str = Field(default="100%")
+    height: int | str = Field(default="100%")
 
 
 class LocaleStringDict(TypedDict, total=False):
