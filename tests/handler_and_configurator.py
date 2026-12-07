@@ -180,16 +180,19 @@ def test_upload_handler_ignores_invalid_last_modified(
     assert (tmp_path / "safe.csv").read_bytes() == b"ok"
 
 
-def test_configurator_supports_two_arg_custom_handler_subclass(
+def test_configurator_passes_all_options_to_custom_handler(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(settings, "upload_api", "/api/uppy-uploader")
     monkeypatch.setattr(settings, "requests_pathname_prefix", "/")
     monkeypatch.setattr(settings, "routes_pathname_prefix", "/")
 
-    class LegacySubHandler(UploadHandler):
-        def __init__(self, folder: str | Path, use_upload_id: bool = True) -> None:
-            super().__init__(folder=folder, use_upload_id=use_upload_id)
+    received: dict[str, object] = {}
+
+    class RecordingHandler(UploadHandler):
+        def __init__(self, **kwargs: object) -> None:
+            received.update(kwargs)
+            super().__init__(**kwargs)  # type: ignore[arg-type]
 
     app = Dash(__name__)
     app.layout = []
@@ -197,16 +200,16 @@ def test_configurator_supports_two_arg_custom_handler_subclass(
         app,
         tmp_path,
         use_upload_id=False,
-        upload_handler=LegacySubHandler,
+        upload_handler=RecordingHandler,
         preserve_last_modified=False,
+        preserve_relative_path=False,
     )
-    resp = app.server.test_client().post(
-        "/api/uppy-uploader",
-        data={"file": (io.BytesIO(b"legacy"), "legacy.csv"), "lastModified": "1700000123456"},
-        content_type="multipart/form-data",
-    )
-    assert resp.status_code == 200
-    assert abs((tmp_path / "legacy.csv").stat().st_mtime - 1_700_000_123.456) > 10_000
+    assert received == {
+        "folder": tmp_path,
+        "use_upload_id": False,
+        "preserve_last_modified": False,
+        "preserve_relative_path": False,
+    }
 
 
 def test_upload_handler_preserves_and_disables_relative_path(
@@ -323,44 +326,3 @@ def test_upload_handler_ignores_non_nested_or_unsafe_relative_path(
     assert (target_dir / "data.csv").read_bytes() == b"safe"
     assert list(target_dir.iterdir()) == [target_dir / "data.csv"]
 
-
-def test_configurator_supports_three_arg_custom_handler_with_preserve_relative_path(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setattr(settings, "upload_api", "/api/uppy-uploader")
-    monkeypatch.setattr(settings, "requests_pathname_prefix", "/")
-    monkeypatch.setattr(settings, "routes_pathname_prefix", "/")
-
-    class ThreeArgSubHandler(UploadHandler):
-        def __init__(
-            self,
-            folder: str | Path,
-            use_upload_id: bool = True,
-            preserve_last_modified: bool = True,
-        ) -> None:
-            super().__init__(
-                folder=folder,
-                use_upload_id=use_upload_id,
-                preserve_last_modified=preserve_last_modified,
-            )
-
-    app = Dash(__name__)
-    app.layout = []
-    du.configurator(
-        app,
-        tmp_path,
-        use_upload_id=False,
-        upload_handler=ThreeArgSubHandler,
-        preserve_relative_path=False,
-    )
-    resp = app.server.test_client().post(
-        "/api/uppy-uploader",
-        data={
-            "file": (io.BytesIO(b"sub"), "report.csv"),
-            "relativePath": "nested/report.csv",
-        },
-        content_type="multipart/form-data",
-    )
-    assert resp.status_code == 200
-    assert resp.get_json() == {"status": "ok", "filename": "report.csv", "upload_id": ""}
-    assert (tmp_path / "report.csv").read_bytes() == b"sub"

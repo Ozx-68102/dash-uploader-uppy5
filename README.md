@@ -84,6 +84,8 @@ if __name__ == '__main__':
 | `preserve_last_modified` | `bool`                        | `True`     | Set the saved file's disk `mtime` to the client file's `File.lastModified` timestamp via `os.utime`. Set `False` to keep the server write time. |
 | `preserve_relative_path` | `bool`                        | `True`     | Recreate sanitized client subdirectories under the upload target when uploading folders (`file.meta.relativePath`). Set `False` to save flat.   |
 
+A custom `upload_handler` is constructed with the keyword arguments `folder`, `use_upload_id`, `preserve_last_modified` and `preserve_relative_path`. If the subclass overrides `__init__`, it must accept all four and pass them to `super().__init__()`.
+
 ## API Parameters
 
 `du.UploadLite` exposes common options directly for everyday setups. `du.Upload` groups full Uppy controls into modular config blocks (`restrictions`, `thumbnail`, `status_bar`, `dashboard`, `locale`), accepting either a Pydantic `*Config` instance or a `dict`. Both functions render the same Uppy `Dashboard`, share identical defaults, and support the same callback and trigger properties. Config blocks are frozen Pydantic models, so one instance can be passed to several uploaders.
@@ -268,7 +270,7 @@ pip uninstall dash-uploader-uppy5
 pip install dash-uploader-uppy
 ```
 
-`du.UploadConfig` is no longer exported; build components with `du.Upload()` or `du.UploadLite()`.
+A custom `UploadHandler` subclass that overrides `__init__` must now accept `preserve_last_modified` and `preserve_relative_path` as well (see [`du.configurator`](#duconfigurator)). `du.UploadConfig` is no longer exported; build components with `du.Upload()` or `du.UploadLite()`.
 
 `du.Upload()` now groups the flat 0.4 options into config blocks. `id`, `upload_id`, `auto_proceed`, `auto_clear_on_complete`, `allow_multiple_upload_batches`, `disabled`, `theme` and `size` keep their names. Any other 0.4 option name raises `TypeError: Upload() got unexpected keyword argument(s)`. For simple setups, `du.UploadLite()` still takes `max_file_size`, `max_number_of_files`, `allowed_file_types`, `selection_type` and `note` directly.
 
