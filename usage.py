@@ -3,7 +3,7 @@ from typing import Final
 import dash
 from dash import Input, Output, html, no_update
 
-import dash_uploader_uppy5 as du
+import dash_uploader_uppy as du
 
 # Create Dash app
 # Dash will automatically discover and load component libraries from installed packages
@@ -20,28 +20,31 @@ du.configurator(app, UPLOAD_FOLDER)
 
 app.layout = html.Div(
     [
-        html.H1("Dash Uploader Uppy5 Demo"),
+        html.H1("Dash Uploader Uppy Demo"),
+        html.Div(
+            du.Upload(
+                id="uploader",
+                upload_id=None,
+                auto_proceed=True,
+                auto_clear_on_complete=True,
+                status_bar=False,
+                restrictions={"max_number_of_files": 10},
+                dashboard={
+                    "hide_retry_button": True,
+                    "hide_cancel_button": True,
+                    "hide_drag_over_hint": True,
+                },
+                locale={"drop_paste_files": "Drop your files here"},
+            ),
+            style={"width": 300, "height": 200},
+        ),
         html.Div(
             [
-                du.Upload(
-                    id="uploader",
-                    upload_id=None,
-                    disable_done_button=False,
-                    auto_proceed=True,
-                    auto_clear_on_complete=True,
-                    hide_retry_button=True,
-                    hide_cancel_button=True,
-                    disable_status_bar=True,
-                    max_number_of_files=10,
-                    hide_drag_over_hint=True,
-                    locale_string={"dropPasteFiles": "Drop your files here"},
-                ),
                 html.Button("Clear", id="clear-btn"),
                 html.Button("Manual Upload", id="upload-btn"),
                 html.Button("Retry", id="retry-btn"),
                 html.Button("Cancel", id="cancel-btn"),
-            ],
-            style={"width": 300, "height": 200},
+            ]
         ),
         html.Div(id="output-zone"),
     ]
@@ -54,10 +57,20 @@ app.layout = html.Div(
     prevent_initial_call=True,
 )
 def on_file_upload_complete(
-    uploaded_files: list[dict[str, str | int | dict[str, str | int]]],
+    uploaded_files: list[dict[str, str | int | float | None | dict[str, str | int]]],
     failed_files: list[dict[str, str]],
 ):
     print(f"File upload complete triggered ! Success: {uploaded_files}, Failed: {failed_files}")
+    return no_update
+
+
+@app.callback(
+    Output("output-zone", "children", allow_duplicate=True),
+    Input("uploader", "rejectedFiles"),
+    prevent_initial_call=True,
+)
+def on_file_rejected(rejected_files: list[dict[str, str | int | None]]):
+    print(f"Client restriction rejected ! Rejected: {rejected_files}")
     return no_update
 
 

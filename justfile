@@ -60,4 +60,4 @@ publish: package
 clean:
     rm -rf dist
     rm -rf build
-    rm -rf dash_uploader_uppy5/build
+    rm -rf dash_uploader_uppy/build

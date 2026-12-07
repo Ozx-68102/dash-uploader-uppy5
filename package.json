@@ -1,20 +1,20 @@
 {
-  "name": "dash_uploader_uppy5",
-  "version": "0.4.0",
-  "description": "A modern Dash file uploader component powered by Uppy 5",
+  "name": "dash_uploader_uppy",
+  "version": "0.5.0",
+  "description": "A modern Dash file uploader component powered by Uppy",
   "main": "index.ts",
   "repository": {
     "type": "git",
-    "url": "git://github.com/Ozx-68102/dash-uploader-uppy5.git"
+    "url": "git://github.com/Ozx-68102/dash-uploader-uppy.git"
   },
   "bugs": {
-    "url": "https://github.com/Ozx-68102/dash-uploader-uppy5/issues"
+    "url": "https://github.com/Ozx-68102/dash-uploader-uppy/issues"
   },
-  "homepage": "https://github.com/Ozx-68102/dash-uploader-uppy5",
+  "homepage": "https://github.com/Ozx-68102/dash-uploader-uppy",
   "scripts": {
     "build:js::dev": "webpack --mode development",
     "build:js": "webpack",
-    "build:py": "dash-generate-components ./src/components dash_uploader_uppy5 -p package-info.json  --ignore \\.test\\.",
+    "build:py": "dash-generate-components ./src/components dash_uploader_uppy -p package-info.json  --ignore \\.test\\.",
     "build:postpy": "uv run python devscripts/post_build.py",
     "build:stub": "uv run python devscripts/gen_upload_stub.py",
     "build": "pnpm run build:js && pnpm run build:py && pnpm run build:postpy && pnpm run build:stub",
@@ -42,10 +42,10 @@
     "webpack-cli": "^6.0.1"
   },
   "dependencies": {
-    "@uppy/core": "^5.2.0",
-    "@uppy/dashboard": "^5.1.1",
-    "@uppy/react": "^5.2.0",
-    "@uppy/xhr-upload": "^5.2.0"
+    "@uppy/core": "^6.3.2",
+    "@uppy/dashboard": "^6.0.3",
+    "@uppy/react": "^6.1.1",
+    "@uppy/xhr-upload": "^6.0.1"
   },
   "peerDependencies": {
     "react": "^18.3.1",

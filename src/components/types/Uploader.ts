@@ -47,6 +47,11 @@ interface LocaleStrings {
    * Label for the "browse folders" control. Used when resolving `%{browseFolders}` placeholders.
    */
   browseFolders?: string;
+
+  /**
+   * Drag-over overlay hint shown while dragging files over the Dashboard
+   */
+  dropHint?: string;
 }
 
 interface ResponseInfo {
@@ -250,18 +255,58 @@ export interface UppyDashboard {
    * This is not an official Uppy prop and may break in future Uppy versions.
    */
   hideDragOverHint?: boolean;
+
+  /**
+   * Show a remove button on each file card after its upload completes
+   */
+  showRemoveButtonAfterComplete?: boolean;
+
+  /**
+   * Disable the Informer notification bar completely
+   */
+  disableInformer?: boolean;
+
+  /**
+   * Hide the status bar progress indicator after the upload finishes
+   */
+  hideProgressAfterFinish?: boolean;
+
+  /**
+   * Width in pixels for generated thumbnails
+   */
+  thumbnailWidth?: number;
+
+  /**
+   * Height in pixels for generated thumbnails when `thumbnailWidth` is omitted
+   */
+  thumbnailHeight?: number;
+
+  /**
+   * MIME type for generated thumbnails (`"image/jpeg"`, `"image/png"`, or `"image/webp"`)
+   */
+  thumbnailType?: string;
+
+  /**
+   * Show the native photo camera button on mobile devices
+   */
+  showNativePhotoCameraButton?: boolean;
+
+  /**
+   * Show the native video camera button on mobile devices
+   */
+  showNativeVideoCameraButton?: boolean;
 }
 
 export interface UppyCallbacks {
   /**
-   * List of successfully uploaded files.
-   * Each item's `upload_id` is the sanitized subfolder name used on the server,
-   * or `""` when `use_upload_id=False` in `du.configurator()`.
+   * List of successfully uploaded files
    */
   uploadedFiles?: Array<{
     name: string;
     size: number;
     type: string;
+    last_modified: number | null;
+    relative_path: string | null;
     upload_id: string;
     response: ResponseInfo;
   }>;
@@ -271,6 +316,16 @@ export interface UppyCallbacks {
    */
   failedFiles?: Array<{
     name: string;
+    error: string;
+  }>;
+
+  /**
+   * List of files rejected by client-side restrictions
+   */
+  rejectedFiles?: Array<{
+    name: string | null;
+    size: number | null;
+    type: string | null;
     error: string;
   }>;
 
@@ -306,7 +361,7 @@ export interface Triggers {
 
   /**
    * Increment or change this value from a Dash callback to cancel all uploads.
-   * Typically paired with `hide_cancel_button` when using a custom cancel button.
+   * Typically paired with `dashboard={"hide_cancel_button": True}` when using a custom cancel button.
    */
   cancelTrigger?: number;
 
@@ -318,7 +373,7 @@ export interface Triggers {
 
   /**
    * Increment or change this value from a Dash callback to retry all failed uploads.
-   * Typically paired with `hide_retry_button` when using a custom retry button.
+   * Typically paired with `dashboard={"hide_retry_button": True}` when using a custom retry button.
    * Only retries failed files (`retryAll()`).
    * Cannot be used when `auto_clear_on_complete=True`; returns error via `retryStatus`.
    */

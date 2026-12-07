@@ -1,3 +1,3 @@
-import DashUploaderUppy5 from "./components/DashUploaderUppy5";
+import DashUploaderUppy from "./components/DashUploaderUppy";
 
-export {DashUploaderUppy5};
+export {DashUploaderUppy};

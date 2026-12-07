@@ -8,9 +8,10 @@ import {useHandleClearTrigger} from "./hooks/useHandleClearTrigger";
 import {useHandleUploadTrigger} from "./hooks/useHandleUploadTrigger";
 import {useHandleRetryTrigger} from "./hooks/useHandleRetryTrigger";
 import {useHandleCancelTrigger} from "./hooks/useHandleCancelTrigger";
-import CreateUppyInstance from "./utils/createUppy";
-import CreateStringUnionGuard from "./utils/createStringUnionGuard";
+import createUppyInstance from "./utils/createUppy";
+import createStringUnionGuard from "./utils/createStringUnionGuard";
 import buildLocaleString from "./utils/buildLocaleString";
+import {ensureDashboardLayoutStyle} from "./utils/dashboardLayoutStyle";
 import {
   acquireHideDragOverHintStyle,
   releaseHideDragOverHintStyle,
@@ -19,14 +20,19 @@ import {
 import "@uppy/core/css/style.min.css";
 import "@uppy/dashboard/css/style.min.css";
 
-const isValidTheme = CreateStringUnionGuard(["auto", "dark", "light"] as const);
-const isValidSelectType = CreateStringUnionGuard(["files", "folders", "both"] as const);
+const isValidTheme = createStringUnionGuard(["auto", "dark", "light"] as const);
+const isValidSelectType = createStringUnionGuard(["files", "folders", "both"] as const);
+const isValidThumbnailType = createStringUnionGuard([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+] as const);
 
 /**
  * A dash Component.
  */
-const DashUploaderUppy5 = (props: Props) => {
-  const [uppy] = useState<Uppy>(() => CreateUppyInstance(props));
+const DashUploaderUppy = (props: Props) => {
+  const [uppy] = useState<Uppy>(() => createUppyInstance(props));
 
   useSyncUppyCoreOptions(uppy, props);
 
@@ -68,6 +74,10 @@ const DashUploaderUppy5 = (props: Props) => {
   );
 
   useEffect(() => {
+    ensureDashboardLayoutStyle();
+  }, []);
+
+  useEffect(() => {
     const uploaderId = props.id;
     if (!props.hideDragOverHint || !uploaderId) return;
 
@@ -82,21 +92,32 @@ const DashUploaderUppy5 = (props: Props) => {
     <Dashboard
       id={props.id}
       uppy={uppy}
+      style={{
+        width: props.size?.width ?? "100%",
+        height: props.size?.height ?? "100%",
+      }}
 
       disabled={props.disabled}
       theme={isValidTheme(props.theme) ? props.theme : undefined}
       note={props.note}
 
-      width={props.size?.width}
-      height={props.size?.height}
+      width="100%"
+      height="100%"
 
       locale={buildLocaleString(props.localeString)}
 
       hideProgressDetails={props.hideProgressDetails}
+      hideProgressAfterFinish={props.hideProgressAfterFinish}
       disableThumbnailGenerator={props.disableThumbnailGenerator}
+      thumbnailWidth={props.thumbnailWidth ?? undefined}
+      thumbnailHeight={props.thumbnailHeight ?? undefined}
+      thumbnailType={isValidThumbnailType(props.thumbnailType) ? props.thumbnailType : undefined}
       waitForThumbnailsBeforeUpload={props.waitForThumbnailsBeforeUpload}
       showSelectedFiles={props.showSelectedFiles}
+      showRemoveButtonAfterComplete={props.showRemoveButtonAfterComplete}
       singleFileFullScreen={props.singleFileFullScreen}
+      showNativePhotoCameraButton={props.showNativePhotoCameraButton}
+      showNativeVideoCameraButton={props.showNativeVideoCameraButton}
       fileManagerSelectionType={
         isValidSelectType(props.fileManagerSelectionType)
           ? props.fileManagerSelectionType
@@ -108,10 +129,11 @@ const DashUploaderUppy5 = (props: Props) => {
       hideRetryButton={props.hideRetryButton}
       hideCancelButton={props.hideCancelButton}
       disableStatusBar={props.disableStatusBar}
+      disableInformer={props.disableInformer}
       hidePauseResumeButton={false}
       proudlyDisplayPoweredByUppy={false}
     />
   );
 };
 
-export default DashUploaderUppy5;
+export default DashUploaderUppy;

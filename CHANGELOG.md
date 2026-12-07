@@ -7,6 +7,55 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-07
+
+### Added
+
+- Add `du.UploadLite()` (default `id="uppy-uploader-lite"`) that exposes common Dashboard options directly alongside the
+  modular `du.Upload()` entry point, with generated stub signatures for both functions in `upload.pyi`
+  (9ca9ba10, 4e74f980, d3ae4a50)
+- Add `rejectedFiles` read-only callback prop for files or selection batches rejected by client-side restrictions
+  (`name`, `size`, `type`, `error`) (d0d4650e)
+- Preserve client file `File.lastModified` timestamps on uploaded files via `os.utime` (`preserve_last_modified=True` in
+  `du.configurator()` and `UploadHandler`) and report `last_modified` (Unix seconds) in `uploadedFiles` (1a4329fd)
+- Preserve sanitized subfolder relative paths when uploading folders (`preserve_relative_path=True` in
+  `du.configurator()` and `UploadHandler`) and report `relative_path` in `uploadedFiles` (44e611ee, b319ef81)
+- Add `ThumbnailConfig` (`width`, `height`, `type`, `wait_before_upload`),
+  `StatusBarConfig.hide_progress_after_finish`, `DashboardConfig` (`native_camera`,
+  `show_remove_button_after_complete`, `disable_informer`), and `LocaleStringConfig.drop_hint` (6c923401, 9ca9ba10)
+
+### Changed
+
+- Rename the package from `dash-uploader-uppy5` (`dash_uploader_uppy5`) to `dash-uploader-uppy` (`dash_uploader_uppy`),
+  the React component to `DashUploaderUppy`, the default component `id` to `"uppy-uploader"`, and `settings.upload_api`
+  to `"/api/uppy-uploader"` (d3ae4a50)
+- Upgrade `@uppy/core` to `^6.3.2`, `@uppy/dashboard` to `^6.0.3`, `@uppy/react` to `^6.1.1`, `@uppy/xhr-upload` to
+  `^6.0.1`, and `dash` to `>=4.5.2` (0f913ea2)
+- Restructure `du.Upload()` options into frozen Pydantic config blocks (`RestrictionsConfig`, `ThumbnailConfig`,
+  `StatusBarConfig`, `DashboardConfig`, `SizeConfig`, `LocaleStringConfig` with `snake_case` keys and `*Dict` `TypedDict`
+  aliases) that reject inverted size and file count limits, while keeping React component props flat for Dash callbacks.
+  `Upload()` and `UploadLite()` reject unknown keyword arguments and internal ones such as `upload_url` (9ca9ba10,
+  4e74f980, 9e8fd276)
+- Construct custom `UploadHandler` subclasses with `preserve_last_modified` and `preserve_relative_path` keyword
+  arguments; a subclass that overrides `__init__` must accept them (327a6ef4)
+- Stop exporting `du.UploadConfig` (ae971632)
+
+### Fixed
+
+- Propagate percentage `size` (`width` and `height`) through the outer `.uppy-Container`, `.uppy-Root`, and inline
+  `.uppy-Dashboard` wrappers so the uploader fills sized parent containers, and lower `.uppy-Informer` to `bottom: 8px`
+  when the status bar is hidden so notifications are not clipped in short containers (64dd9f4c)
+
+### Documentation
+
+- Add `du.configurator()`, `du.UploadLite()`, modular config block tables, callback-updatable prop mappings, and a 0.4
+  migration guide to `README.md` (c0a8f41b, f3180feb, 53d9b726, d0bddafe, d60b1a81, 890ec8e5, cdd48f51, 108c555d,
+  4ac53830)
+
+---
+
+> Versions 0.4.0 and earlier were published as `dash-uploader-uppy5`.
+
 ## [0.4.0] - 2026-12-05
 
 ### Added

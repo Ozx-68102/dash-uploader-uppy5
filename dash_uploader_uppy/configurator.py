@@ -3,9 +3,9 @@ from pathlib import Path
 
 from dash import Dash
 
-import dash_uploader_uppy5.settings as settings
-from dash_uploader_uppy5.uploadhandler import UploadHandler
-from dash_uploader_uppy5.utils import update_upload_uri
+import dash_uploader_uppy.settings as settings
+from dash_uploader_uppy.uploadhandler import UploadHandler
+from dash_uploader_uppy.utils import update_upload_uri
 
 
 def configurator(
@@ -14,6 +14,8 @@ def configurator(
     use_upload_id: bool = True,
     upload_api: str | None = None,
     upload_handler: type[UploadHandler] | None = None,
+    preserve_last_modified: bool = True,
+    preserve_relative_path: bool = True,
 ) -> None:
     settings.UPLOAD_FOLDER = Path(folder)
     settings.app = app
@@ -29,12 +31,17 @@ def configurator(
     upload_api = update_upload_uri(
         pathname_prefix=settings.routes_pathname_prefix, upload_api=upload_api
     )
-    upload_handler = UploadHandler if upload_handler is None else upload_handler
-    handler_instance = upload_handler(folder=folder, use_upload_id=use_upload_id)
+    handler_cls = UploadHandler if upload_handler is None else upload_handler
+    handler_instance = handler_cls(
+        folder=folder,
+        use_upload_id=use_upload_id,
+        preserve_last_modified=preserve_last_modified,
+        preserve_relative_path=preserve_relative_path,
+    )
 
     app.server.add_url_rule(
         rule=upload_api,
-        endpoint="dash_uploader_uppy5",
+        endpoint="dash_uploader_uppy",
         view_func=handler_instance.upload,
         methods=["POST"],
     )

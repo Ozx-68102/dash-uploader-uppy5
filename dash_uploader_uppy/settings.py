@@ -1,5 +1,5 @@
 # The default upload api endpoint
-upload_api = "/api/uppy5-uploader"
+upload_api = "/api/uppy-uploader"
 
 # Needed if using a proxy when `dash.Dash` is used
 #   with a `requests_pathname_prefix`.
