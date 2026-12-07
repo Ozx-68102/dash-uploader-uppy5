@@ -326,3 +326,28 @@ def test_upload_handler_ignores_non_nested_or_unsafe_relative_path(
     assert (target_dir / "data.csv").read_bytes() == b"safe"
     assert list(target_dir.iterdir()) == [target_dir / "data.csv"]
 
+
+def test_upload_handler_keeps_files_from_an_unnamed_folder_together(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "upload_api", "/api/uppy-uploader")
+    monkeypatch.setattr(settings, "requests_pathname_prefix", "/")
+    monkeypatch.setattr(settings, "routes_pathname_prefix", "/")
+
+    app = Dash(__name__)
+    app.layout = []
+    du.configurator(app, tmp_path, use_upload_id=False)
+    client = app.server.test_client()
+
+    filenames = []
+    for name in ("a.csv", "b.csv"):
+        resp = client.post(
+            "/api/uppy-uploader",
+            data={"file": (io.BytesIO(b"x"), name), "relativePath": f"project/.../{name}"},
+            content_type="multipart/form-data",
+        )
+        assert resp.status_code == 200
+        filenames.append(resp.get_json()["filename"])
+
+    assert filenames == ["project/_/a.csv", "project/_/b.csv"]
+    assert sorted(p.name for p in (tmp_path / "project" / "_").iterdir()) == ["a.csv", "b.csv"]

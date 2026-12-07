@@ -18,6 +18,11 @@ _MAX_RELATIVE_PATH_DEPTH = 64
 _WINDOWS_DRIVE_RE = re.compile(r"^[A-Za-z]:$")
 
 
+def _sanitize_name(name: str) -> str:
+    name = PurePath(name).name
+    return re.sub(r'[\\/:*?"<>|]', "_", name).strip().strip(".")
+
+
 class UploadHandler:
     def __init__(
         self,
@@ -36,9 +41,7 @@ class UploadHandler:
         if filename is None:
             return random_name
 
-        name = PurePath(filename).name
-        name = re.sub(r'[\\/:*?"<>|]', "_", name).strip().strip(".")
-        return name if name else random_name
+        return _sanitize_name(filename) or random_name
 
     def resolve_upload_path(self, upload_id: str) -> str:
         if self.use_upload_id and upload_id:
@@ -75,7 +78,9 @@ class UploadHandler:
         ):
             return []
 
-        return [self.get_secure_filename(part) for part in parts[:-1]]
+        # A folder name that sanitizes to nothing becomes "_" rather than a random name, so all
+        # files from that folder still land in the same directory.
+        return [_sanitize_name(part) or "_" for part in parts[:-1]]
 
     def parse_last_modified_ms(self, raw_value: str | None) -> int | None:
         if not raw_value or len(raw_value) > 32 or not raw_value.isascii():
