@@ -5,8 +5,8 @@ from uuid import UUID
 import pytest
 from pydantic import ValidationError
 
-import dash_uploader_uppy5 as du
-from dash_uploader_uppy5.models import (
+import dash_uploader_uppy as du
+from dash_uploader_uppy.models import (
     DashboardConfig,
     LocaleStringConfig,
     NativeCameraMode,
@@ -17,13 +17,13 @@ from dash_uploader_uppy5.models import (
     ThumbnailConfig,
     UploadConfig,
 )
-from dash_uploader_uppy5.upload import _LITE_FIELD_GROUPS, _UploadLiteOptions
+from dash_uploader_uppy.upload import _LITE_FIELD_GROUPS, _UploadLiteOptions
 from devscripts.gen_upload_stub import render_stub, stub_path
 
 
 def test_submodel_defaults_and_component_prop_flattening() -> None:
-    cfg = UploadConfig(upload_url="/api/uppy5-uploader", upload_id="u-1")
-    assert cfg.id == "uppy5-uploader"
+    cfg = UploadConfig(upload_url="/api/uppy-uploader", upload_id="u-1")
+    assert cfg.id == "uppy-uploader"
     assert cfg.restrictions == RestrictionsConfig(max_file_size=1024, max_number_of_files=1)
     assert cfg.request == RequestConfig(timeout=30_000, limit=5)
     assert cfg.size == SizeConfig(width="100%", height="100%")
@@ -43,7 +43,7 @@ def test_submodel_defaults_and_component_prop_flattening() -> None:
 
     sized = UploadConfig.model_validate(
         {
-            "upload_url": "/api/uppy5-uploader",
+            "upload_url": "/api/uppy-uploader",
             "restrictions": {"max_file_size": 50, "min_file_size": 2, "max_total_file_size": 200},
         }
     ).to_component_props()
@@ -54,7 +54,7 @@ def test_submodel_defaults_and_component_prop_flattening() -> None:
     # Aggregate cap smaller than the default 1024 MB per-file cap remains valid
     batch_capped = UploadConfig.model_validate(
         {
-            "upload_url": "/api/uppy5-uploader",
+            "upload_url": "/api/uppy-uploader",
             "restrictions": {"max_number_of_files": 5, "max_total_file_size": 100},
         }
     ).to_component_props()
@@ -63,7 +63,7 @@ def test_submodel_defaults_and_component_prop_flattening() -> None:
 
     unlimited = UploadConfig.model_validate(
         {
-            "upload_url": "/api/uppy5-uploader",
+            "upload_url": "/api/uppy-uploader",
             "restrictions": {"max_file_size": None, "max_number_of_files": None},
         }
     ).to_component_props()
@@ -75,8 +75,8 @@ def test_upload_and_upload_lite_default_parity_and_distinct_ids() -> None:
     full_props = dict(vars(du.Upload(upload_id="shared-session")))
     lite_props = dict(vars(du.UploadLite(upload_id="shared-session")))
 
-    assert full_props.pop("id") == "uppy5-uploader"
-    assert lite_props.pop("id") == "uppy5-uploader-lite"
+    assert full_props.pop("id") == "uppy-uploader"
+    assert lite_props.pop("id") == "uppy-uploader-lite"
     assert full_props == lite_props
 
 
@@ -362,11 +362,11 @@ def test_upload_config_rejects_invalid_and_conflicting_inputs(
 
 def test_upload_component_id_and_upload_id_generation() -> None:
     default_comp = du.Upload()
-    assert vars(default_comp)["id"] == "uppy5-uploader"
+    assert vars(default_comp)["id"] == "uppy-uploader"
     UUID(vars(default_comp)["uploadId"])
 
     default_lite = du.UploadLite()
-    assert vars(default_lite)["id"] == "uppy5-uploader-lite"
+    assert vars(default_lite)["id"] == "uppy-uploader-lite"
     UUID(vars(default_lite)["uploadId"])
 
     none_id_comp = du.Upload("positional-id", upload_id=None)
@@ -396,7 +396,7 @@ def test_signatures_exports_and_stub_stay_in_sync() -> None:
     assert upload_sig.parameters["thumbnail"].default is False
 
     lite_sig = inspect.signature(du.UploadLite)
-    assert lite_sig.parameters["id"].default == "uppy5-uploader-lite"
+    assert lite_sig.parameters["id"].default == "uppy-uploader-lite"
     assert lite_sig.parameters["max_file_size"].default == 1024
     assert lite_sig.parameters["max_number_of_files"].default == 1
     assert set(_LITE_FIELD_GROUPS) == set(_UploadLiteOptions.__annotations__)

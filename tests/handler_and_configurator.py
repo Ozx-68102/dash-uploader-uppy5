@@ -5,9 +5,9 @@ import pytest
 from dash import Dash
 from flask import Response, jsonify
 
-import dash_uploader_uppy5 as du
-import dash_uploader_uppy5.settings as settings
-from dash_uploader_uppy5.uploadhandler import UploadHandler
+import dash_uploader_uppy as du
+import dash_uploader_uppy.settings as settings
+from dash_uploader_uppy.uploadhandler import UploadHandler
 
 
 @pytest.mark.parametrize(
@@ -41,7 +41,7 @@ def test_upload_handler_paths_and_response(
         form_data["uploadId"] = raw_upload_id
 
     resp = app.server.test_client().post(
-        "/api/uppy5-uploader",
+        "/api/uppy-uploader",
         data=form_data,
         content_type="multipart/form-data",
     )
@@ -64,10 +64,10 @@ def test_upload_handler_rejects_missing_or_empty_file(tmp_path: Path) -> None:
     du.configurator(app, str(tmp_path))
     client = app.server.test_client()
 
-    assert client.post("/api/uppy5-uploader", data={}).status_code == 400
+    assert client.post("/api/uppy-uploader", data={}).status_code == 400
     assert (
         client.post(
-            "/api/uppy5-uploader",
+            "/api/uppy-uploader",
             data={"file": (io.BytesIO(b""), "")},
             content_type="multipart/form-data",
         ).status_code
@@ -78,7 +78,7 @@ def test_upload_handler_rejects_missing_or_empty_file(tmp_path: Path) -> None:
 def test_configurator_preserves_custom_handler_and_prefixes(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(settings, "upload_api", "/api/uppy5-uploader")
+    monkeypatch.setattr(settings, "upload_api", "/api/uppy-uploader")
     monkeypatch.setattr(settings, "requests_pathname_prefix", "/")
     monkeypatch.setattr(settings, "routes_pathname_prefix", "/")
 
@@ -114,7 +114,7 @@ def test_configurator_preserves_custom_handler_and_prefixes(
 def test_upload_handler_preserves_and_disables_last_modified(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(settings, "upload_api", "/api/uppy5-uploader")
+    monkeypatch.setattr(settings, "upload_api", "/api/uppy-uploader")
     monkeypatch.setattr(settings, "requests_pathname_prefix", "/")
     monkeypatch.setattr(settings, "routes_pathname_prefix", "/")
 
@@ -124,7 +124,7 @@ def test_upload_handler_preserves_and_disables_last_modified(
     app.layout = []
     du.configurator(app, tmp_path, use_upload_id=False, preserve_last_modified=True)
     resp = app.server.test_client().post(
-        "/api/uppy5-uploader",
+        "/api/uppy-uploader",
         data={"file": (io.BytesIO(b"ts"), "preserved.csv"), "lastModified": str(target_ms)},
         content_type="multipart/form-data",
     )
@@ -136,7 +136,7 @@ def test_upload_handler_preserves_and_disables_last_modified(
     app_disabled.layout = []
     du.configurator(app_disabled, tmp_path, use_upload_id=False, preserve_last_modified=False)
     resp_disabled = app_disabled.server.test_client().post(
-        "/api/uppy5-uploader",
+        "/api/uppy-uploader",
         data={"file": (io.BytesIO(b"ts"), "unmodified.csv"), "lastModified": str(target_ms)},
         content_type="multipart/form-data",
     )
@@ -164,7 +164,7 @@ def test_upload_handler_preserves_and_disables_last_modified(
 def test_upload_handler_ignores_invalid_last_modified(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, invalid_last_modified: str
 ) -> None:
-    monkeypatch.setattr(settings, "upload_api", "/api/uppy5-uploader")
+    monkeypatch.setattr(settings, "upload_api", "/api/uppy-uploader")
     monkeypatch.setattr(settings, "requests_pathname_prefix", "/")
     monkeypatch.setattr(settings, "routes_pathname_prefix", "/")
 
@@ -172,7 +172,7 @@ def test_upload_handler_ignores_invalid_last_modified(
     app.layout = []
     du.configurator(app, tmp_path, use_upload_id=False)
     resp = app.server.test_client().post(
-        "/api/uppy5-uploader",
+        "/api/uppy-uploader",
         data={"file": (io.BytesIO(b"ok"), "safe.csv"), "lastModified": invalid_last_modified},
         content_type="multipart/form-data",
     )
@@ -183,7 +183,7 @@ def test_upload_handler_ignores_invalid_last_modified(
 def test_configurator_supports_two_arg_custom_handler_subclass(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(settings, "upload_api", "/api/uppy5-uploader")
+    monkeypatch.setattr(settings, "upload_api", "/api/uppy-uploader")
     monkeypatch.setattr(settings, "requests_pathname_prefix", "/")
     monkeypatch.setattr(settings, "routes_pathname_prefix", "/")
 
@@ -201,7 +201,7 @@ def test_configurator_supports_two_arg_custom_handler_subclass(
         preserve_last_modified=False,
     )
     resp = app.server.test_client().post(
-        "/api/uppy5-uploader",
+        "/api/uppy-uploader",
         data={"file": (io.BytesIO(b"legacy"), "legacy.csv"), "lastModified": "1700000123456"},
         content_type="multipart/form-data",
     )
@@ -212,7 +212,7 @@ def test_configurator_supports_two_arg_custom_handler_subclass(
 def test_upload_handler_preserves_and_disables_relative_path(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(settings, "upload_api", "/api/uppy5-uploader")
+    monkeypatch.setattr(settings, "upload_api", "/api/uppy-uploader")
     monkeypatch.setattr(settings, "requests_pathname_prefix", "/")
     monkeypatch.setattr(settings, "routes_pathname_prefix", "/")
 
@@ -224,7 +224,7 @@ def test_upload_handler_preserves_and_disables_relative_path(
     client = app.server.test_client()
 
     resp_a = client.post(
-        "/api/uppy5-uploader",
+        "/api/uppy-uploader",
         data={
             "file": (io.BytesIO(b"alpha"), "data.csv"),
             "uploadId": "batch1",
@@ -234,7 +234,7 @@ def test_upload_handler_preserves_and_disables_relative_path(
         content_type="multipart/form-data",
     )
     resp_b = client.post(
-        "/api/uppy5-uploader",
+        "/api/uppy-uploader",
         data={
             "file": (io.BytesIO(b"beta"), "data.csv"),
             "uploadId": "batch1",
@@ -266,7 +266,7 @@ def test_upload_handler_preserves_and_disables_relative_path(
     app_flat.layout = []
     du.configurator(app_flat, flat_dir, use_upload_id=False, preserve_relative_path=False)
     resp_flat = app_flat.server.test_client().post(
-        "/api/uppy5-uploader",
+        "/api/uppy-uploader",
         data={
             "file": (io.BytesIO(b"gamma"), "data.csv"),
             "relativePath": "project/sub_a/data.csv",
@@ -302,7 +302,7 @@ def test_upload_handler_preserves_and_disables_relative_path(
 def test_upload_handler_ignores_non_nested_or_unsafe_relative_path(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, ignored_or_unsafe_relative_path: str
 ) -> None:
-    monkeypatch.setattr(settings, "upload_api", "/api/uppy5-uploader")
+    monkeypatch.setattr(settings, "upload_api", "/api/uppy-uploader")
     monkeypatch.setattr(settings, "requests_pathname_prefix", "/")
     monkeypatch.setattr(settings, "routes_pathname_prefix", "/")
 
@@ -311,7 +311,7 @@ def test_upload_handler_ignores_non_nested_or_unsafe_relative_path(
     app.layout = []
     du.configurator(app, target_dir, use_upload_id=False)
     resp = app.server.test_client().post(
-        "/api/uppy5-uploader",
+        "/api/uppy-uploader",
         data={
             "file": (io.BytesIO(b"safe"), "data.csv"),
             "relativePath": ignored_or_unsafe_relative_path,
@@ -327,7 +327,7 @@ def test_upload_handler_ignores_non_nested_or_unsafe_relative_path(
 def test_configurator_supports_three_arg_custom_handler_with_preserve_relative_path(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(settings, "upload_api", "/api/uppy5-uploader")
+    monkeypatch.setattr(settings, "upload_api", "/api/uppy-uploader")
     monkeypatch.setattr(settings, "requests_pathname_prefix", "/")
     monkeypatch.setattr(settings, "routes_pathname_prefix", "/")
 
@@ -354,7 +354,7 @@ def test_configurator_supports_three_arg_custom_handler_with_preserve_relative_p
         preserve_relative_path=False,
     )
     resp = app.server.test_client().post(
-        "/api/uppy5-uploader",
+        "/api/uppy-uploader",
         data={
             "file": (io.BytesIO(b"sub"), "report.csv"),
             "relativePath": "nested/report.csv",
