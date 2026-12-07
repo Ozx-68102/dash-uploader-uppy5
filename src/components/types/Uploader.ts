@@ -383,7 +383,7 @@ export interface Triggers {
 
   /**
    * Increment or change this value from a Dash callback to cancel all uploads.
-   * Typically paired with `hide_cancel_button` when using a custom cancel button.
+   * Typically paired with `dashboard={"hide_cancel_button": True}` when using a custom cancel button.
    */
   cancelTrigger?: number;
 
@@ -395,7 +395,7 @@ export interface Triggers {
 
   /**
    * Increment or change this value from a Dash callback to retry all failed uploads.
-   * Typically paired with `hide_retry_button` when using a custom retry button.
+   * Typically paired with `dashboard={"hide_retry_button": True}` when using a custom retry button.
    * Only retries failed files (`retryAll()`).
    * Cannot be used when `auto_clear_on_complete=True`; returns error via `retryStatus`.
    */

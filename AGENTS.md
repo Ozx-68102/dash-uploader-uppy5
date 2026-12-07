@@ -34,10 +34,10 @@ In a sandbox without access to the host `pnpm` store or network, do not run `pnp
 One option lives in several places. Miss one and it fails quietly, so change all of them:
 
 1. `dash_uploader_uppy5/models.py`: add the field to `UploadConfig` or the matching `*Config` sub-model (and its `*Dict` `TypedDict`), then map it in `UploadConfig.to_component_props()`. Keep the React component props flat so Dash callbacks can update individual properties.
-2. `dash_uploader_uppy5/upload.py`: update `_UploadOptions` and the `Upload()` docstring when adding a top-level field; if the option is also exposed on `UploadLite()`, add it to `_UploadLiteOptions`, `_LITE_FIELD_SOURCES` and the `UploadLite()` docstring. Then run `just build` (or `uv run python devscripts/gen_upload_stub.py`) and commit the regenerated `upload.pyi`.
+2. `dash_uploader_uppy5/upload.py`: add a top-level field to `_UploadOptions`. The `Upload()` docstring lists every field of every config block with its default, so update it for sub-model fields too. If the option is also exposed on `UploadLite()`, add it to `_UploadLiteOptions`, to `_LITE_FIELD_GROUPS` (with the name of its config block, or `None` for a top-level field) and to the `UploadLite()` docstring. Then run `just build` (or `uv run python devscripts/gen_upload_stub.py`) and commit the regenerated `upload.pyi`.
 3. `src/components/types/Uploader.ts`: the flat camelCase prop type with a JSDoc comment.
 4. `src/components/DashUploaderUppy5.tsx`: pass it to `<Dashboard>` or use it in an effect.
-5. `README.md`: the API Parameters tables.
+5. `README.md`: the API Parameters tables. If a callback can change the new prop on a live uploader, add it to the table in "Updating options from callbacks".
 6. `CHANGELOG.md`: an entry under `## [Unreleased]`.
 
 - `Upload()` and `UploadLite()` take keyword options via `**kwargs: Unpack[...]` so omitted arguments stay out of `kwargs` and model defaults apply, while explicit `None` values (such as `max_file_size=None`) pass through. At runtime `__signature__` is rebuilt from the option `TypedDict` and model fields so `help()` shows defaults, and `upload.pyi` is generated from those signatures so editors show them too.

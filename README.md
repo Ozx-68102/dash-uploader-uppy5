@@ -86,7 +86,7 @@ if __name__ == '__main__':
 
 ## API Parameters
 
-`du.UploadLite` exposes common options directly for everyday setups. `du.Upload` groups full Uppy controls into modular config blocks (`restrictions`, `request`, `thumbnail`, `status_bar`, `dashboard`, `locale`), accepting either a Pydantic `*Config` instance or a `dict`. Both functions render the same Uppy `Dashboard`, share identical defaults, and support the same callback and trigger properties.
+`du.UploadLite` exposes common options directly for everyday setups. `du.Upload` groups full Uppy controls into modular config blocks (`restrictions`, `request`, `thumbnail`, `status_bar`, `dashboard`, `locale`), accepting either a Pydantic `*Config` instance or a `dict`. Both functions render the same Uppy `Dashboard`, share identical defaults, and support the same callback and trigger properties. Config blocks are frozen Pydantic models, so one instance can be passed to several uploaders.
 
 ### `du.UploadLite`
 
@@ -112,12 +112,14 @@ du.Upload(
     id="uploader",
     auto_proceed=False,
     restrictions=du.RestrictionsConfig(max_file_size=500, max_number_of_files=5),
-    request=du.RequestConfig(timeout=60_000, headers={"X-CSRF-Token": token}),
+    request=du.RequestConfig(timeout=60_000, headers={"X-Requested-With": "XMLHttpRequest"}),
     thumbnail=True,
     status_bar=du.StatusBarConfig(hide_progress_after_finish=True),
     dashboard=du.DashboardConfig(selection_type="both", show_remove_button_after_complete=True),
 )
 ```
+
+When `app.layout` is a component tree, Dash builds it once at startup and serves the same tree to every visitor. Do not put per-user values such as CSRF or session tokens into `headers` there. Build the layout in a function (`app.layout = serve_layout`) or set `headers` from a callback (see [Updating options from callbacks](#updating-options-from-callbacks)).
 
 | Parameter                       | Type in Python                                   | Default            | Description                                                                                                                                      |
 |---------------------------------|--------------------------------------------------|--------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -130,10 +132,10 @@ du.Upload(
 | `theme`                         | `Literal["auto", "light", "dark"]`               | `"auto"`           | Dashboard color theme (`"auto"` follows system preference).                                                                                      |
 | `size`                          | `SizeConfig \| SizeDict \| None`                 | `None`             | Dashboard dimensions (`width`, `height`). `None` expands to `{"width": "100%", "height": "100%"}` (accepts `int` pixels or CSS length strings).  |
 | `restrictions`                  | `RestrictionsConfig \| RestrictionsDict \| None` | `None`             | Client-side file size, count, and type rules. `None` uses `RestrictionsConfig()` defaults (`1024` MB max size, `1` file).                        |
-| `request`                       | `RequestConfig \| RequestDict \| None`           | `None`             | XHRUpload timeout, concurrency limit, custom headers, and credentials. `None` uses `RequestConfig()` defaults.                                   |
+| `request`                       | `RequestConfig \| RequestDict \| None`           | `None`             | Upload request timeout, concurrency limit, custom headers, and credentials. `None` uses `RequestConfig()` defaults.                              |
 | `thumbnail`                     | `bool \| ThumbnailConfig \| ThumbnailDict`       | `False`            | `False` disables thumbnail generation, `True` enables default 280px JPEG thumbnails, or pass `ThumbnailConfig` / `dict` to customize.            |
 | `status_bar`                    | `bool \| StatusBarConfig \| StatusBarDict`       | `True`             | `False` disables the status bar completely, `True` enables defaults, or pass `StatusBarConfig` / `dict` to customize status bar controls.        |
-| `dashboard`                     | `DashboardConfig \| DashboardDict \| None`       | `None`             | Selection mode, mobile camera buttons, file list options, retry/cancel buttons, note, Informer, and drag-over hint.                              |
+| `dashboard`                     | `DashboardConfig \| DashboardDict \| None`       | `None`             | Selection mode, mobile camera buttons, file list options, retry/cancel buttons, note, notification bar, and drag-over hint.                      |
 | `locale`                        | `LocaleStringConfig \| LocaleStringDict \| None` | `None`             | Partial Dashboard label overrides.                                                                                                               |
 
 ### Config Blocks
@@ -194,8 +196,8 @@ Pass to `status_bar=...` on `du.Upload`. To disable the status bar completely, p
 | `hide_retry_button`                | `bool`                                  | `False`   | Hide retry buttons in the status bar and on individual file cards (pair with `retryTrigger`).                                |
 | `hide_cancel_button`               | `bool`                                  | `False`   | Hide cancel buttons in the status bar and on individual file cards (pair with `cancelTrigger`).                              |
 | `note`                             | `str \| None`                           | `None`    | Helper text displayed inside the Dashboard UI.                                                                               |
-| `disable_informer`                 | `bool`                                  | `False`   | Disable the built-in Informer toast bar completely.                                                                          |
-| `hide_drag_over_hint`              | `bool`                                  | `False`   | **EXPERIMENTAL**: Hide the drag-over dashed border and upward arrow animation via injected `<style>` rules.                  |
+| `disable_informer`                 | `bool`                                  | `False`   | Turn off the built-in notification bar that shows upload and restriction errors.                                             |
+| `hide_drag_over_hint`              | `bool`                                  | `False`   | **EXPERIMENTAL**: Hide the dashed border and upward arrow shown while files are dragged over the uploader.                   |
 
 #### `du.SizeConfig`
 
@@ -206,16 +208,16 @@ Pass to `status_bar=...` on `du.Upload`. To disable the status bar completely, p
 
 ### About `locale` (`du.LocaleStringConfig`)
 
-`locale` overrides a subset of Uppy Dashboard drop/paste and browse labels from Python. Keys you omit keep Uppy's built-in English defaults. Both Python `snake_case` field names and Uppy `camelCase` keys are accepted:
+`locale` overrides a subset of Uppy Dashboard drop/paste and browse labels from Python. Keys you omit keep Uppy's built-in English defaults.
 
-| Field (`snake_case`) | Uppy alias (`camelCase`) | Uppy default                                          |
-|----------------------|--------------------------|-------------------------------------------------------|
-| `drop_paste_files`   | `dropPasteFiles`         | `Drop files here or %{browseFiles}`                   |
-| `drop_paste_folders` | `dropPasteFolders`       | `Drop files here or %{browseFolders}`                 |
-| `drop_paste_both`    | `dropPasteBoth`          | `Drop files here, %{browseFiles} or %{browseFolders}` |
-| `browse_files`       | `browseFiles`            | `browse files`                                        |
-| `browse_folders`     | `browseFolders`          | `browse folders`                                      |
-| `drop_hint`          | `dropHint`               | `Drop your files here`                                |
+| Field                | Uppy default                                          |
+|----------------------|-------------------------------------------------------|
+| `drop_paste_files`   | `Drop files here or %{browseFiles}`                   |
+| `drop_paste_folders` | `Drop files here or %{browseFolders}`                 |
+| `drop_paste_both`    | `Drop files here, %{browseFiles} or %{browseFolders}` |
+| `browse_files`       | `browse files`                                        |
+| `browse_folders`     | `browse folders`                                      |
+| `drop_hint`          | `Drop your files here`                                |
 
 #### Placeholders
 
@@ -256,6 +258,35 @@ The visible drop/paste tagline depends on `selection_type`:
 | `"both"`            | `drop_paste_both`, `browse_files`, `browse_folders`   |
 
 You only need to override the keys that match your selection mode. Supplying unused keys is harmless because Uppy only displays the active tagline.
+
+### Updating options from callbacks
+
+A callback can change these props on a live uploader, for example `Output("uploader", "disabled")`. Values written from a callback skip the Python validation, and the three size props are in bytes instead of megabytes. Other options are set when the layout is built.
+
+| Prop                                                                   | Python option                                     |
+|------------------------------------------------------------------------|---------------------------------------------------|
+| `disabled`                                                             | `disabled`                                        |
+| `note`                                                                 | `dashboard.note`                                  |
+| `uploadId`                                                             | `upload_id`                                       |
+| `autoProceed`                                                          | `auto_proceed`                                    |
+| `maxFileSize`, `minFileSize`, `maxTotalFileSize` (bytes)               | `restrictions.*_file_size` (MB)                   |
+| `maxNumberOfFiles`, `minNumberOfFiles`, `allowedFileTypes`             | the same fields in `restrictions`                 |
+| `headers`, `withCredentials`, `timeout`                                | the same fields in `request`                      |
+
+### Migrating from 0.4
+
+`du.Upload()` now groups the flat 0.4 options into config blocks. `id`, `upload_id`, `auto_proceed`, `auto_clear_on_complete`, `allow_multiple_upload_batches`, `disabled`, `theme` and `size` keep their names. Any other 0.4 option name raises `TypeError: Upload() got unexpected keyword argument(s)`. For simple setups, `du.UploadLite()` still takes `max_file_size`, `max_number_of_files`, `allowed_file_types`, `selection_type` and `note` directly.
+
+| 0.4 option                                                                                                                       | 0.5 equivalent                                       |
+|----------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------|
+| `max_file_size`, `min_file_size`, `max_total_file_size`, `max_number_of_files`, `min_number_of_files`, `allowed_file_types`       | Same names inside `restrictions={...}`               |
+| `disable_status_bar=True`                                                                                                        | `status_bar=False`                                   |
+| `hide_upload_button`, `hide_progress_details`, `disable_done_button`                                                             | Same names inside `status_bar={...}`                 |
+| `disable_thumbnail_generator=False`                                                                                              | `thumbnail=True`                                     |
+| `wait_for_thumbnails_before_upload`                                                                                              | `thumbnail={"wait_before_upload": ...}`              |
+| `file_manager_selection_type`                                                                                                    | `dashboard={"selection_type": ...}`                  |
+| `show_selected_files`, `single_file_full_screen`, `hide_retry_button`, `hide_cancel_button`, `note`, `hide_drag_over_hint`       | Same names inside `dashboard={...}`                  |
+| `locale_string={"dropPasteFiles": ...}`                                                                                          | `locale={"drop_paste_files": ...}` (`snake_case` keys only) |
 
 ## Callback Variables
 
