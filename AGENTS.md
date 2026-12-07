@@ -51,6 +51,10 @@ One option lives in several places. Miss one and it fails quietly, so change all
 
 Formatting is decided by the tools, so do not hand-format. oxfmt keeps double quotes, semicolons and no spaces inside braces (`{useRef}`), width 100. ruff uses line length 100.
 
+## YAGNI
+
+Build only what the current task asks for; do not add code or options for hypothetical future use.
+
 ## Ask first
 
 Stop and ask before you:
