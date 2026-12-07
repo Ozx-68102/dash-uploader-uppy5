@@ -18,8 +18,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `du.configurator()` and `UploadHandler`) and report `last_modified` (Unix seconds) in `uploadedFiles` (1a4329fd)
 - Preserve sanitized subfolder relative paths when uploading folders (`preserve_relative_path=True` in
   `du.configurator()` and `UploadHandler`) and report `relative_path` in `uploadedFiles` (44e611ee)
-- Add `RequestConfig` (`request` option on `du.Upload()`) for `XHRUpload` `timeout`, `limit`, `headers`, and
-  `with_credentials`, with live callback updates for `timeout`, `headers`, and `withCredentials` (c1621ebe, 9ca9ba10)
 - Add `ThumbnailConfig` (`width`, `height`, `type`, `wait_before_upload`),
   `StatusBarConfig.hide_progress_after_finish`, `DashboardConfig` (`native_camera`,
   `show_remove_button_after_complete`, `disable_informer`), and `LocaleStringConfig.drop_hint` (6c923401, 9ca9ba10)
@@ -31,18 +29,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   to `"/api/uppy-uploader"` (d3ae4a50)
 - Upgrade `@uppy/core` to `^6.3.2`, `@uppy/dashboard` to `^6.0.3`, `@uppy/react` to `^6.1.1`, `@uppy/xhr-upload` to
   `^6.0.1`, and `dash` to `>=4.5.2` (0f913ea2)
-- Restructure `du.Upload()` options into frozen Pydantic config blocks (`RestrictionsConfig`, `RequestConfig`,
-  `ThumbnailConfig`, `StatusBarConfig`, `DashboardConfig`, `SizeConfig`, `LocaleStringConfig` with `snake_case` keys and
-  `*Dict` `TypedDict` aliases) with cross-option validation, while keeping React component props flat for Dash callbacks
-  (9ca9ba10, 4e74f980)
+- Restructure `du.Upload()` options into frozen Pydantic config blocks (`RestrictionsConfig`, `ThumbnailConfig`,
+  `StatusBarConfig`, `DashboardConfig`, `SizeConfig`, `LocaleStringConfig` with `snake_case` keys and `*Dict` `TypedDict`
+  aliases) that reject inverted size and file count limits, while keeping React component props flat for Dash callbacks.
+  `Upload()` and `UploadLite()` reject unknown keyword arguments and internal ones such as `upload_url` (9ca9ba10,
+  4e74f980, 9e8fd276)
+- Construct custom `UploadHandler` subclasses with `preserve_last_modified` and `preserve_relative_path` keyword
+  arguments; a subclass that overrides `__init__` must accept them (327a6ef4)
+- Stop exporting `du.UploadConfig`, and reject `SizeConfig` integer `width` or `height` values that are not positive
+  (ae971632)
 
 ### Fixed
 
 - Propagate percentage `size` (`width` and `height`) through the outer `.uppy-Container`, `.uppy-Root`, and inline
   `.uppy-Dashboard` wrappers so the uploader fills sized parent containers, and lower `.uppy-Informer` to `bottom: 8px`
   when the status bar is hidden so notifications are not clipped in short containers (64dd9f4c)
-- Reject unknown or internal keyword arguments in `Upload()` and `UploadLite()`, and copy mutable list and dict fields
-  when building component props from shared config blocks (4e74f980)
 
 ### Documentation
 
