@@ -90,6 +90,8 @@ A custom `upload_handler` is constructed with the keyword arguments `folder`, `u
 
 `du.UploadLite` exposes common options directly for everyday setups. `du.Upload` groups full Uppy controls into modular config blocks (`restrictions`, `thumbnail`, `status_bar`, `dashboard`, `locale`), accepting either a Pydantic `*Config` instance or a `dict`. Both functions render the same Uppy `Dashboard`, share identical defaults, and support the same callback and trigger properties. Config blocks are frozen Pydantic models, so one instance can be passed to several uploaders.
 
+When `upload_id` is `None`, the random ID is generated when the component is created. If `app.layout` is a component tree, Dash builds it once at startup and serves it to every visitor, so all visitors share one `upload_id` and one subfolder. Build the layout in a function (`app.layout = serve_layout`) to give each page load its own ID.
+
 ### `du.UploadLite`
 
 | Parameter             | Type in Python                                  | Default                 | Description                                                                                                                |
@@ -323,7 +325,7 @@ A list of dictionaries representing successfully uploaded files in the current b
 - **size:** File size in bytes.
 - **type:** MIME type.
 - **last_modified:** Client file's last-modified Unix timestamp in seconds (`File.lastModified / 1000`), or `None` if unavailable.
-- **relative_path:** Normalized client relative path when uploading a folder (for example `"my_folder/sub/example.csv"`), or `None` for standalone files.
+- **relative_path:** Normalized client relative path when uploading a folder (for example `"my_folder/sub/example.csv"`), or `None` for standalone files. This is the path reported by the browser; read `response.filename` for the path the server saved.
 - **upload_id:** Sanitized subfolder name used on the server, or `""` when `use_upload_id=False` in `du.configurator()`.
 - **response.filename:** Sanitized filename saved on the server, or sanitized POSIX relative path (such as `"my_folder/sub/example.csv"`) when `preserve_relative_path=True` and a folder is uploaded.
 
