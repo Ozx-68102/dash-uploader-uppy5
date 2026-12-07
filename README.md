@@ -122,8 +122,8 @@ du.Upload(
 |---------------------------------|--------------------------------------------------|--------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|
 | `id`                            | `str`                                            | `"uppy-uploader"`  | Component ID used in Dash callbacks.                                                                                                             |
 | `upload_id`                     | `str \| None`                                    | `None` (UUID4)     | Custom upload session identifier. Affects subfolder creation via `use_upload_id` in `du.configurator()`.                                         |
-| `auto_proceed`                  | `bool`                                           | `False`            | Start uploading as soon as files are added. Incompatible with `uploadTrigger` and `hide_upload_button=True`.                                     |
-| `auto_clear_on_complete`        | `bool`                                           | `False`            | Clear all files when an upload batch completes, after reporting `uploadedFiles` and `failedFiles`. Incompatible with retry and per-file remove.  |
+| `auto_proceed`                  | `bool`                                           | `False`            | Start uploading as soon as files are added. Incompatible with `uploadTrigger`.                                                                   |
+| `auto_clear_on_complete`        | `bool`                                           | `False`            | Clear all files when an upload batch completes, after reporting `uploadedFiles` and `failedFiles`. `retryTrigger` then returns an error.         |
 | `allow_multiple_upload_batches` | `bool`                                           | `True`             | Allow selecting and uploading additional batches after one finishes.                                                                             |
 | `disabled`                      | `bool`                                           | `False`            | Gray out the Dashboard and disable user interaction.                                                                                             |
 | `theme`                         | `Literal["auto", "light", "dark"]`               | `"auto"`           | Dashboard color theme (`"auto"` follows system preference).                                                                                      |
@@ -151,7 +151,7 @@ All size fields are positive integers in **Megabytes** (`None` removes the limit
 
 #### `du.ThumbnailConfig`
 
-Pass to `thumbnail=...` on `du.Upload` (requires `show_selected_files=True`). Uppy scales thumbnails proportionally from a single dimension: passing `height` alone clears the default `width=280`, while setting both `width` and `height` raises `ValidationError`.
+Pass to `thumbnail=...` on `du.Upload`. Thumbnails are shown in the file list, so they are not visible when `show_selected_files=False`. Uppy scales thumbnails proportionally from a single dimension: passing `height` alone clears the default `width=280`, while setting both `width` and `height` raises `ValidationError`.
 
 | Field                | Type                                              | Default        | Description                                                             |
 |----------------------|---------------------------------------------------|----------------|-------------------------------------------------------------------------|
@@ -178,8 +178,8 @@ Pass to `status_bar=...` on `du.Upload`. To disable the status bar completely, p
 | `selection_type`                   | `Literal["files", "folders", "both"]`   | `"files"` | Selection mode when browsing local files via the system file picker.                                                         |
 | `native_camera`                    | `Literal["photo", "video", "both"] \| None` | `None` | Show mobile native camera button(s) for photos, video, or both.                                                              |
 | `show_selected_files`              | `bool`                                  | `True`    | Render the selected file list with previews and file metadata.                                                               |
-| `single_file_full_screen`          | `bool`                                  | `False`   | Center and enlarge the preview when a single file is selected (requires `show_selected_files=True`).                         |
-| `show_remove_button_after_complete`| `bool`                                  | `False`   | Keep a remove button on each file card after upload completes (requires `show_selected_files=True` and `auto_clear_on_complete=False`). |
+| `single_file_full_screen`          | `bool`                                  | `False`   | Center and enlarge the preview when a single file is selected (no effect when `show_selected_files=False`).                     |
+| `show_remove_button_after_complete`| `bool`                                  | `False`   | Keep a remove button on each file card after upload completes (no effect when `show_selected_files=False` or `auto_clear_on_complete=True`). |
 | `hide_retry_button`                | `bool`                                  | `False`   | Hide retry buttons in the status bar and on individual file cards (pair with `retryTrigger`).                                |
 | `hide_cancel_button`               | `bool`                                  | `False`   | Hide cancel buttons in the status bar and on individual file cards (pair with `cancelTrigger`).                              |
 | `note`                             | `str \| None`                           | `None`    | Helper text displayed inside the Dashboard UI.                                                                               |
@@ -232,7 +232,7 @@ du.UploadLite(
 )
 ```
 
-If you use placeholders, override the matching `browse_files` or `browse_folders` key when you want to customize the link text; otherwise Uppy keeps its default labels. Setting `drop_hint` while `hide_drag_over_hint=True` raises `ValidationError`.
+If you use placeholders, override the matching `browse_files` or `browse_folders` key when you want to customize the link text; otherwise Uppy keeps its default labels. `drop_hint` has no effect when `hide_drag_over_hint=True`.
 
 #### Which keys are shown?
 

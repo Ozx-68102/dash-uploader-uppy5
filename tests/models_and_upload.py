@@ -248,6 +248,22 @@ def test_config_blocks_are_frozen_and_props_do_not_share_mutable_values() -> Non
 
 
 @pytest.mark.parametrize(
+    "options",
+    [
+        {"auto_proceed": True, "status_bar": {"hide_upload_button": True}},
+        {"auto_clear_on_complete": True, "dashboard": {"show_remove_button_after_complete": True}},
+        {"dashboard": {"show_selected_files": False, "single_file_full_screen": True}},
+        {"dashboard": {"show_selected_files": False}, "thumbnail": True},
+        {"dashboard": {"hide_drag_over_hint": True}, "locale": {"drop_hint": "Drop here"}},
+    ],
+)
+def test_upload_accepts_combinations_where_one_option_has_no_effect(
+    options: dict[str, object],
+) -> None:
+    UploadConfig.model_validate({"upload_url": "/api", **options})
+
+
+@pytest.mark.parametrize(
     ("invalid_options", "match"),
     [
         ({"restrictions": {"max_file_size": 0}}, "greater than 0"),
@@ -287,38 +303,6 @@ def test_config_blocks_are_frozen_and_props_do_not_share_mutable_values() -> Non
         ({"thumbnail": 123}, "instance of ThumbnailConfig"),
         ({"status_bar": None}, "instance of StatusBarConfig"),
         ({"status_bar": 123}, "instance of StatusBarConfig"),
-        (
-            {"auto_proceed": True, "status_bar": {"hide_upload_button": True}},
-            "`hide_upload_button=True` cannot be combined with `auto_proceed=True`",
-        ),
-        (
-            {
-                "auto_clear_on_complete": True,
-                "dashboard": {"show_remove_button_after_complete": True},
-            },
-            "cannot be combined with `auto_clear_on_complete=True`",
-        ),
-        (
-            {"dashboard": {"show_selected_files": False, "single_file_full_screen": True}},
-            "`single_file_full_screen=True` requires `show_selected_files=True`",
-        ),
-        (
-            {
-                "dashboard": {
-                    "show_selected_files": False,
-                    "show_remove_button_after_complete": True,
-                },
-            },
-            "`show_remove_button_after_complete=True` requires `show_selected_files=True`",
-        ),
-        (
-            {"dashboard": {"show_selected_files": False}, "thumbnail": True},
-            "`thumbnail` cannot be enabled when `show_selected_files=False`",
-        ),
-        (
-            {"dashboard": {"hide_drag_over_hint": True}, "locale": {"drop_hint": "Drop here"}},
-            "`locale.drop_hint` cannot be set when `hide_drag_over_hint=True`",
-        ),
         ({"unknown_option": True}, "Extra inputs are not permitted"),
         ({"request": {"timeout": 0}}, "Extra inputs are not permitted"),
         ({"size": {"invalid_key": 100}}, "Extra inputs are not permitted"),

@@ -49,8 +49,8 @@ def Upload(
         returns an error receipt via ``uploadStatus``). Defaults to False.
     auto_clear_on_complete : bool
         Clear all files from the Dashboard when an upload batch completes, after reporting
-        ``uploadedFiles`` and ``failedFiles`` to Dash. Incompatible with retry and
-        ``show_remove_button_after_complete=True``. Defaults to False.
+        ``uploadedFiles`` and ``failedFiles`` to Dash. Failed files are cleared too, so
+        ``retryTrigger`` returns an error receipt. Defaults to False.
     allow_multiple_upload_batches : bool
         Allow users to select and upload additional batches after one finishes. Defaults to True.
     disabled : bool

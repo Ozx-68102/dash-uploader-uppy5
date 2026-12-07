@@ -181,19 +181,6 @@ class DashboardConfig(BaseModel):
     disable_informer: bool = Field(default=False)
     hide_drag_over_hint: bool = Field(default=False)
 
-    @model_validator(mode="after")
-    def validate_file_list_dependencies(self) -> Self:
-        if not self.show_selected_files:
-            if self.single_file_full_screen:
-                raise ValueError(
-                    "`single_file_full_screen=True` requires `show_selected_files=True`."
-                )
-            if self.show_remove_button_after_complete:
-                raise ValueError(
-                    "`show_remove_button_after_complete=True` requires `show_selected_files=True`."
-                )
-        return self
-
 
 def _toggle_kind(value: object) -> str:
     return "bool" if isinstance(value, bool) else "config"
@@ -238,31 +225,6 @@ class UploadConfig(BaseModel):
     @classmethod
     def default_when_none(cls, v: object) -> object:
         return {} if v is None else v
-
-    @model_validator(mode="after")
-    def validate_cross_options(self) -> Self:
-        if (
-            self.auto_proceed
-            and isinstance(self.status_bar, StatusBarConfig)
-            and self.status_bar.hide_upload_button
-        ):
-            raise ValueError(
-                "`hide_upload_button=True` cannot be combined with `auto_proceed=True`."
-            )
-        if self.auto_clear_on_complete and self.dashboard.show_remove_button_after_complete:
-            raise ValueError(
-                "`show_remove_button_after_complete=True` cannot be combined with "
-                "`auto_clear_on_complete=True`."
-            )
-        if not self.dashboard.show_selected_files and self.thumbnail is not False:
-            raise ValueError("`thumbnail` cannot be enabled when `show_selected_files=False`.")
-        if (
-            self.dashboard.hide_drag_over_hint
-            and self.locale is not None
-            and self.locale.drop_hint is not None
-        ):
-            raise ValueError("`locale.drop_hint` cannot be set when `hide_drag_over_hint=True`.")
-        return self
 
     def to_component_props(self) -> dict[str, Any]:
         r = self.restrictions
