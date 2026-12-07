@@ -8,12 +8,18 @@ from pydantic import ValidationError
 import dash_uploader_uppy as du
 from dash_uploader_uppy.models import (
     DashboardConfig,
+    DashboardDict,
     LocaleStringConfig,
+    LocaleStringDict,
     NativeCameraMode,
     RestrictionsConfig,
+    RestrictionsDict,
     SizeConfig,
+    SizeDict,
     StatusBarConfig,
+    StatusBarDict,
     ThumbnailConfig,
+    ThumbnailDict,
     UploadConfig,
 )
 from dash_uploader_uppy.upload import _LITE_FIELD_GROUPS, _UploadLiteOptions
@@ -234,17 +240,37 @@ def test_dashboard_size_and_locale_blocks(
     )
     assert reset["size"] == {"width": "100%", "height": "100%"}
     assert reset["localeString"] is None
+    assert vars(du.Upload(locale=None))["localeString"] is None
+
+    with pytest.raises(ValidationError, match="greater than 0"):
+        SizeConfig(width=0)
 
 
 def test_config_blocks_are_frozen_and_props_do_not_share_mutable_values() -> None:
     restrictions = RestrictionsConfig(allowed_file_types=[".csv"])
     with pytest.raises(ValidationError, match="Instance is frozen"):
         restrictions.max_file_size = -5  # type: ignore[misc]
+    assert restrictions.allowed_file_types == (".csv",)
 
     props = vars(du.Upload(restrictions=restrictions))
-    assert restrictions.allowed_file_types is not None
-    restrictions.allowed_file_types.append(".exe")
-    assert props["allowedFileTypes"] == [".csv"]
+    props["allowedFileTypes"].append(".exe")
+    assert restrictions.allowed_file_types == (".csv",)
+    assert vars(du.Upload(restrictions=restrictions))["allowedFileTypes"] == [".csv"]
+
+
+@pytest.mark.parametrize(
+    ("config", "typed_dict"),
+    [
+        (SizeConfig, SizeDict),
+        (LocaleStringConfig, LocaleStringDict),
+        (RestrictionsConfig, RestrictionsDict),
+        (ThumbnailConfig, ThumbnailDict),
+        (StatusBarConfig, StatusBarDict),
+        (DashboardConfig, DashboardDict),
+    ],
+)
+def test_typed_dict_keys_match_config_fields(config: type, typed_dict: type) -> None:
+    assert typed_dict.__annotations__.keys() == config.model_fields.keys()
 
 
 @pytest.mark.parametrize(
@@ -368,10 +394,10 @@ def test_signatures_exports_and_stub_stay_in_sync() -> None:
         "StatusBar",
         "Dashboard",
     ]
-    expected_exports = {"Upload", "UploadLite", "UploadConfig", "UploadHandler", "configurator"}
+    expected_exports = {"Upload", "UploadLite", "UploadHandler", "configurator"}
     for block in blocks:
         expected_exports |= {f"{block}Config", f"{block}Dict"}
-    assert expected_exports <= set(du.__all__)
+    assert set(du.__all__) == expected_exports
     assert stub_path.read_text(encoding="utf-8") == render_stub()
 
 

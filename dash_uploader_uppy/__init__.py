@@ -18,7 +18,6 @@ from dash_uploader_uppy.models import (
     StatusBarDict,
     ThumbnailConfig,
     ThumbnailDict,
-    UploadConfig,
 )
 from dash_uploader_uppy.upload import Upload, UploadLite
 from dash_uploader_uppy.uploadhandler import UploadHandler
@@ -42,7 +41,6 @@ __all__ = [
     "ThumbnailConfig",
     "ThumbnailDict",
     "Upload",
-    "UploadConfig",
     "UploadHandler",
     "UploadLite",
     "configurator",

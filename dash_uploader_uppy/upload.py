@@ -3,6 +3,7 @@ from inspect import Parameter, Signature
 from typing import Any, TypedDict, Unpack
 from uuid import uuid4
 
+from pydantic import BaseModel
 from pydantic.fields import FieldInfo
 from pydantic_core import PydanticUndefined
 
@@ -77,9 +78,15 @@ _LITE_FIELD_GROUPS: dict[str, str | None] = {
 }
 
 
+_LITE_GROUP_MODELS: dict[str | None, type[BaseModel]] = {
+    None: UploadConfig,
+    "restrictions": RestrictionsConfig,
+    "dashboard": DashboardConfig,
+}
+
+
 def _lite_field_info(name: str, group: str | None) -> FieldInfo:
-    model = UploadConfig if group is None else UploadConfig.model_fields[group].annotation
-    return model.model_fields[name]
+    return _LITE_GROUP_MODELS[group].model_fields[name]
 
 
 def _get_public_default(field_info: FieldInfo) -> object:

@@ -24,8 +24,8 @@ class SizeDict(TypedDict, total=False):
 class SizeConfig(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    width: int | str = Field(default="100%")
-    height: int | str = Field(default="100%")
+    width: Annotated[int, Field(gt=0)] | str = Field(default="100%")
+    height: Annotated[int, Field(gt=0)] | str = Field(default="100%")
 
 
 class LocaleStringDict(TypedDict, total=False):
@@ -66,7 +66,9 @@ class RestrictionsConfig(BaseModel):
     max_total_file_size: int | None = Field(default=None, gt=0, description="in Megabytes")
     max_number_of_files: int | None = Field(default=1, gt=0)
     min_number_of_files: int | None = Field(default=None, gt=0)
-    allowed_file_types: list[str] | None = Field(default=None, min_length=1)
+    # A tuple keeps the frozen block immutable, so components built from a shared block
+    # cannot change each other's props.
+    allowed_file_types: tuple[str, ...] | None = Field(default=None, min_length=1)
 
     @model_validator(mode="after")
     def validate_ranges(self) -> Self:
@@ -219,9 +221,9 @@ class UploadConfig(BaseModel):
     thumbnail: _ThumbnailToggle = Field(default=False)
     status_bar: _StatusBarToggle = Field(default=True)
     dashboard: DashboardConfig = Field(default_factory=DashboardConfig)
-    locale: LocaleStringConfig | None = Field(default=None)
+    locale: LocaleStringConfig = Field(default_factory=LocaleStringConfig)
 
-    @field_validator("size", "restrictions", "dashboard", mode="before")
+    @field_validator("size", "restrictions", "dashboard", "locale", mode="before")
     @classmethod
     def default_when_none(cls, v: object) -> object:
         return {} if v is None else v
@@ -232,11 +234,6 @@ class UploadConfig(BaseModel):
         # A disabled block (False) still sends its defaults so the flat props keep stable values.
         thumb = self.thumbnail if isinstance(self.thumbnail, ThumbnailConfig) else ThumbnailConfig()
         sb = self.status_bar if isinstance(self.status_bar, StatusBarConfig) else StatusBarConfig()
-        locale = (
-            self.locale.model_dump(by_alias=True, exclude_none=True)
-            if self.locale is not None
-            else {}
-        )
         return {
             "id": self.id,
             "uploadUrl": self.upload_url,
@@ -252,8 +249,6 @@ class UploadConfig(BaseModel):
             "maxTotalFileSize": _mb_to_bytes(r.max_total_file_size),
             "maxNumberOfFiles": r.max_number_of_files,
             "minNumberOfFiles": r.min_number_of_files,
-            # Copy mutable values so later changes to a shared config block do not leak into
-            # components that were already built from it.
             "allowedFileTypes": (
                 list(r.allowed_file_types) if r.allowed_file_types is not None else None
             ),
@@ -278,5 +273,5 @@ class UploadConfig(BaseModel):
             "note": dash.note,
             "disableInformer": dash.disable_informer,
             "hideDragOverHint": dash.hide_drag_over_hint,
-            "localeString": locale or None,
+            "localeString": self.locale.model_dump(by_alias=True, exclude_none=True) or None,
         }

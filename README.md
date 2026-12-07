@@ -268,6 +268,8 @@ pip uninstall dash-uploader-uppy5
 pip install dash-uploader-uppy
 ```
 
+`du.UploadConfig` is no longer exported; build components with `du.Upload()` or `du.UploadLite()`.
+
 `du.Upload()` now groups the flat 0.4 options into config blocks. `id`, `upload_id`, `auto_proceed`, `auto_clear_on_complete`, `allow_multiple_upload_batches`, `disabled`, `theme` and `size` keep their names. Any other 0.4 option name raises `TypeError: Upload() got unexpected keyword argument(s)`. For simple setups, `du.UploadLite()` still takes `max_file_size`, `max_number_of_files`, `allowed_file_types`, `selection_type` and `note` directly.
 
 | 0.4 option                                                                                                                       | 0.5 equivalent                                       |
