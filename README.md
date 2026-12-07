@@ -15,6 +15,9 @@ A modern [Dash](https://dash.plotly.com) file uploader component powered by [Upp
 - **Customizable**: Configurable file restrictions (size, type, count) directly from Python.
 
 ## Installation
+
+> Note: If you want to upgrade from `dash-uploader-uppy5` (0.4 and earlier), please see [Migrating from 0.4](#migrating-from-04).
+
 ```bash
 pip install dash-uploader-uppy
 ```
@@ -261,7 +264,7 @@ A callback can change these props on a live uploader, for example `Output("uploa
 | `maxFileSize`, `minFileSize`, `maxTotalFileSize` (bytes)               | `restrictions.*_file_size` (MB)                   |
 | `maxNumberOfFiles`, `minNumberOfFiles`, `allowedFileTypes`             | the same fields in `restrictions`                 |
 
-### Migrating from 0.4
+## Migrating from 0.4
 
 Versions before 0.5 were published as `dash-uploader-uppy5`. Replace the package and update imports to `import dash_uploader_uppy as du` (default component `id` is now `"uppy-uploader"` and `settings.upload_api` is `"/api/uppy-uploader"`):
 
