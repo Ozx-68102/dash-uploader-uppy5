@@ -88,10 +88,18 @@ def test_upload_component_id_and_upload_id_generation() -> None:
     assert vars(explicit_comp)["uploadId"] == "session-42"
 
 
-def test_upload_signature_and_stub_stay_in_sync() -> None:
+def test_upload_signature_exports_and_stub_stay_in_sync() -> None:
     sig = inspect.signature(du.Upload)
     expected_fields = [k for k in UploadConfig.model_fields if k != "upload_url"]
     assert list(sig.parameters.keys()) == expected_fields
+    assert set(du.__all__) == {
+        "LocaleStringConfig",
+        "SizeConfig",
+        "Upload",
+        "UploadHandler",
+        "configurator",
+    }
+    assert not hasattr(du, "UploadConfig")
     assert stub_path.read_text(encoding="utf-8") == render_stub()
 
 

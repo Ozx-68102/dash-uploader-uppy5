@@ -6,7 +6,7 @@ from pathlib import Path as _Path
 import dash as _dash
 
 from dash_uploader_uppy5.configurator import configurator
-from dash_uploader_uppy5.models import LocaleStringConfig, SizeConfig, UploadConfig
+from dash_uploader_uppy5.models import LocaleStringConfig, SizeConfig
 from dash_uploader_uppy5.upload import Upload
 from dash_uploader_uppy5.uploadhandler import UploadHandler
 
@@ -26,7 +26,6 @@ __all__ = [
     "LocaleStringConfig",
     "SizeConfig",
     "Upload",
-    "UploadConfig",
     "UploadHandler",
     "configurator",
 ]
