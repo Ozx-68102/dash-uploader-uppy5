@@ -235,7 +235,7 @@ def _mb_to_bytes(value: int | None) -> int | None:
 class UploadConfig(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    id: str = Field(default="uppy5-uploader")
+    id: str = Field(default="uppy-uploader")
     upload_url: str
     upload_id: str | None = Field(default=None)
     auto_proceed: bool = Field(default=False)

@@ -4,9 +4,9 @@ from pathlib import Path
 
 from dash import Dash
 
-import dash_uploader_uppy5.settings as settings
-from dash_uploader_uppy5.uploadhandler import UploadHandler
-from dash_uploader_uppy5.utils import update_upload_uri
+import dash_uploader_uppy.settings as settings
+from dash_uploader_uppy.uploadhandler import UploadHandler
+from dash_uploader_uppy.utils import update_upload_uri
 
 
 def _instantiate_handler(
@@ -85,7 +85,7 @@ def configurator(
 
     app.server.add_url_rule(
         rule=upload_api,
-        endpoint="dash_uploader_uppy5",
+        endpoint="dash_uploader_uppy",
         view_func=handler_instance.upload,
         methods=["POST"],
     )

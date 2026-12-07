@@ -31,7 +31,7 @@ const isValidThumbnailType = createStringUnionGuard([
 /**
  * A dash Component.
  */
-const DashUploaderUppy5 = (props: Props) => {
+const DashUploaderUppy = (props: Props) => {
   const [uppy] = useState<Uppy>(() => createUppyInstance(props));
 
   useSyncUppyCoreOptions(uppy, props);
@@ -136,4 +136,4 @@ const DashUploaderUppy5 = (props: Props) => {
   );
 };
 
-export default DashUploaderUppy5;
+export default DashUploaderUppy;

@@ -4,8 +4,8 @@ from pathlib import Path as _Path
 
 import dash as _dash
 
-from dash_uploader_uppy5.configurator import configurator
-from dash_uploader_uppy5.models import (
+from dash_uploader_uppy.configurator import configurator
+from dash_uploader_uppy.models import (
     DashboardConfig,
     DashboardDict,
     LocaleStringConfig,
@@ -22,8 +22,8 @@ from dash_uploader_uppy5.models import (
     ThumbnailDict,
     UploadConfig,
 )
-from dash_uploader_uppy5.upload import Upload, UploadLite
-from dash_uploader_uppy5.uploadhandler import UploadHandler
+from dash_uploader_uppy.upload import Upload, UploadLite
+from dash_uploader_uppy.uploadhandler import UploadHandler
 
 # noinspection PyUnresolvedReferences
 from .build._imports_ import *  # noqa: F403
@@ -69,9 +69,9 @@ __version__ = package["version"]
 
 _this_module = _sys.modules[__name__]
 _js_dist = [
-    {"relative_package_path": "build/dash_uploader_uppy5.js", "namespace": package_name},
+    {"relative_package_path": "build/dash_uploader_uppy.js", "namespace": package_name},
     {
-        "relative_package_path": "build/dash_uploader_uppy5.js.map",
+        "relative_package_path": "build/dash_uploader_uppy.js.map",
         "namespace": package_name,
         "dynamic": True,
     },
