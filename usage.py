@@ -3,7 +3,7 @@ from typing import Final
 import dash
 from dash import Input, Output, html, no_update
 
-import dash_uploader_uppy5 as du
+import dash_uploader_uppy as du
 
 # Create Dash app
 # Dash will automatically discover and load component libraries from installed packages
@@ -20,7 +20,7 @@ du.configurator(app, UPLOAD_FOLDER)
 
 app.layout = html.Div(
     [
-        html.H1("Dash Uploader Uppy5 Demo"),
+        html.H1("Dash Uploader Uppy Demo"),
         html.Div(
             du.Upload(
                 id="uploader",

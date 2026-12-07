@@ -1,33 +1,33 @@
-# dash-uploader-uppy5
+# dash-uploader-uppy
 
-![PyPI](https://img.shields.io/pypi/v/dash-uploader-uppy5?style=flat-square&logo=pypi&logoColor=white)
-![Python](https://img.shields.io/pypi/pyversions/dash-uploader-uppy5?style=flat-square&logo=python&logoColor=white)
-![Downloads](https://img.shields.io/pypi/dm/dash-uploader-uppy5?style=flat-square&color=blueviolet)
+![PyPI](https://img.shields.io/pypi/v/dash-uploader-uppy?style=flat-square&logo=pypi&logoColor=white)
+![Python](https://img.shields.io/pypi/pyversions/dash-uploader-uppy?style=flat-square&logo=python&logoColor=white)
+![Downloads](https://img.shields.io/pypi/dm/dash-uploader-uppy?style=flat-square&color=blueviolet)
 ![Static Badge](https://img.shields.io/badge/license-MIT-green)
 
-A modern [Dash](https://dash.plotly.com) file uploader component powered by [Uppy 5](https://uppy.io/).
+A modern [Dash](https://dash.plotly.com) file uploader component powered by [Uppy](https://uppy.io/).
 
 ## Features
 
 - **Blazing Fast**: Validated to upload **almost 1.4GB in seconds**. Uses binary streaming (XHR) to bypass legacy chunking overheads.
-- **Modern UI**: Built with [Uppy 5](https://uppy.io/) `Dashboard` with a sleek, responsive interface and automatic Dark Mode.
+- **Modern UI**: Built with [Uppy](https://uppy.io/) `Dashboard` with a sleek, responsive interface and automatic Dark Mode.
 - **Large File Support**: Handles large file uploads efficiently via Flask streaming (`Werkzeug`).
 - **Customizable**: Configurable file restrictions (size, type, count) directly from Python.
 
 ## Installation
 ```bash
-pip install dash-uploader-uppy5
+pip install dash-uploader-uppy
 ```
 
 ## Usage
 
-See [usage.py](https://github.com/Ozx-68102/dash-uploader-uppy5/blob/main/usage.py) or example below.
+See [usage.py](https://github.com/Ozx-68102/dash-uploader-uppy/blob/main/usage.py) or example below.
 
 ```python
 import dash
 from dash import html, Input, Output, no_update
 
-import dash_uploader_uppy5 as du
+import dash_uploader_uppy as du
 
 app = dash.Dash(__name__)
 
@@ -79,7 +79,7 @@ if __name__ == '__main__':
 | `app`                    | `dash.Dash`                   | (Required) | The Dash application instance.                                                                                                                  |
 | `folder`                 | `str \| os.PathLike[str]`     | (Required) | Destination directory where uploaded files are stored.                                                                                          |
 | `use_upload_id`          | `bool`                        | `True`     | Save files inside `<folder>/<upload_id>/` when `True`, or directly inside `<folder>/` when `False`.                                             |
-| `upload_api`             | `str \| None`                 | `None`     | Custom route path for the upload endpoint. `None` uses `settings.upload_api` (`"/api/uppy5-uploader"`).                                         |
+| `upload_api`             | `str \| None`                 | `None`     | Custom route path for the upload endpoint. `None` uses `settings.upload_api` (`"/api/uppy-uploader"`).                                          |
 | `upload_handler`         | `type[UploadHandler] \| None` | `None`     | Custom `UploadHandler` subclass to override filename sanitization, path resolution or upload handling.                                          |
 | `preserve_last_modified` | `bool`                        | `True`     | Set the saved file's disk `mtime` to the client file's `File.lastModified` timestamp via `os.utime`. Set `False` to keep the server write time. |
 | `preserve_relative_path` | `bool`                        | `True`     | Recreate sanitized client subdirectories under the upload target when uploading folders (`file.meta.relativePath`). Set `False` to save flat.   |
@@ -92,7 +92,7 @@ if __name__ == '__main__':
 
 | Parameter             | Type in Python                                  | Default                 | Description                                                                                                                |
 |-----------------------|-------------------------------------------------|-------------------------|----------------------------------------------------------------------------------------------------------------------------|
-| `id`                  | `str`                                           | `"uppy5-uploader-lite"` | Component ID used in Dash callbacks.                                                                                       |
+| `id`                  | `str`                                           | `"uppy-uploader-lite"`  | Component ID used in Dash callbacks.                                                                                       |
 | `upload_id`           | `str \| None`                                   | `None` (UUID4)          | Custom upload session identifier. Used as the subfolder name when `use_upload_id=True` in `du.configurator()`.             |
 | `max_file_size`       | `int \| None`                                   | `1024`                  | Maximum file size in **Megabytes** per file (`None` for no limit).                                                         |
 | `max_number_of_files` | `int \| None`                                   | `1`                     | Maximum number of files that can be selected (`None` for no limit).                                                        |
@@ -123,7 +123,7 @@ When `app.layout` is a component tree, Dash builds it once at startup and serves
 
 | Parameter                       | Type in Python                                   | Default            | Description                                                                                                                                      |
 |---------------------------------|--------------------------------------------------|--------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|
-| `id`                            | `str`                                            | `"uppy5-uploader"` | Component ID used in Dash callbacks.                                                                                                             |
+| `id`                            | `str`                                            | `"uppy-uploader"`  | Component ID used in Dash callbacks.                                                                                                             |
 | `upload_id`                     | `str \| None`                                    | `None` (UUID4)     | Custom upload session identifier. Affects subfolder creation via `use_upload_id` in `du.configurator()`.                                         |
 | `auto_proceed`                  | `bool`                                           | `False`            | Start uploading as soon as files are added. Incompatible with `uploadTrigger` and `hide_upload_button=True`.                                     |
 | `auto_clear_on_complete`        | `bool`                                           | `False`            | Clear all files when an upload batch completes, after reporting `uploadedFiles` and `failedFiles`. Incompatible with retry and per-file remove.  |
@@ -607,13 +607,13 @@ def on_retry_status(retry_status: dict | None):
 
 ## Changelog
 
-See [CHANGELOG.md](https://github.com/Ozx-68102/dash-uploader-uppy5/blob/main/CHANGELOG.md) for the full changelog.
+See [CHANGELOG.md](https://github.com/Ozx-68102/dash-uploader-uppy/blob/main/CHANGELOG.md) for the full changelog.
 
 ## Credits & Inspiration
 
 This project is a spiritual successor to the excellent [dash-uploader](https://github.com/fohrloop/dash-uploader) (now archived).
 We adopted some parts of its proven Python wrapper patterns and configuration logic but replaced the underlying 
-`flow.js` / `Resumable.js` with the more modern and active [Uppy 5](https://uppy.io/).  
+`flow.js` / `Resumable.js` with the more modern and active [Uppy](https://uppy.io/).  
   
 Special thanks to the original authors for all their groundwork on Dash integration.
 
