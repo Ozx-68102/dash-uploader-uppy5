@@ -275,6 +275,13 @@ A callback can change these props on a live uploader, for example `Output("uploa
 
 ### Migrating from 0.4
 
+Versions before 0.5 were published as `dash-uploader-uppy5`. Replace the package and update imports to `import dash_uploader_uppy as du` (default component `id` is now `"uppy-uploader"` and `settings.upload_api` is `"/api/uppy-uploader"`):
+
+```bash
+pip uninstall dash-uploader-uppy5
+pip install dash-uploader-uppy
+```
+
 `du.Upload()` now groups the flat 0.4 options into config blocks. `id`, `upload_id`, `auto_proceed`, `auto_clear_on_complete`, `allow_multiple_upload_batches`, `disabled`, `theme` and `size` keep their names. Any other 0.4 option name raises `TypeError: Upload() got unexpected keyword argument(s)`. For simple setups, `du.UploadLite()` still takes `max_file_size`, `max_number_of_files`, `allowed_file_types`, `selection_type` and `note` directly.
 
 | 0.4 option                                                                                                                       | 0.5 equivalent                                       |

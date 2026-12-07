@@ -29,6 +29,7 @@ dependencies = [
 [project.urls]
 Homepage = "https://github.com/Ozx-68102/dash-uploader-uppy"
 Repository = "https://github.com/Ozx-68102/dash-uploader-uppy"
+Changelog = "https://github.com/Ozx-68102/dash-uploader-uppy/blob/main/CHANGELOG.md"
 Issues = "https://github.com/Ozx-68102/dash-uploader-uppy/issues"
 
 [tool.setuptools]
