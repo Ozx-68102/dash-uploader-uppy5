@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dash-uploader-uppy"
-version = "0.4.0"
+version = "0.5.0"
 description = "A modern Dash file uploader component powered by Uppy"
 license = "MIT"
 readme = "README.md"

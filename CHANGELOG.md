@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-07
+
 ### Added
 
 - Add `du.UploadLite()` (default `id="uppy-uploader-lite"`) that exposes common Dashboard options directly alongside the
@@ -17,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Preserve client file `File.lastModified` timestamps on uploaded files via `os.utime` (`preserve_last_modified=True` in
   `du.configurator()` and `UploadHandler`) and report `last_modified` (Unix seconds) in `uploadedFiles` (1a4329fd)
 - Preserve sanitized subfolder relative paths when uploading folders (`preserve_relative_path=True` in
-  `du.configurator()` and `UploadHandler`) and report `relative_path` in `uploadedFiles` (44e611ee)
+  `du.configurator()` and `UploadHandler`) and report `relative_path` in `uploadedFiles` (44e611ee, b319ef81)
 - Add `ThumbnailConfig` (`width`, `height`, `type`, `wait_before_upload`),
   `StatusBarConfig.hide_progress_after_finish`, `DashboardConfig` (`native_camera`,
   `show_remove_button_after_complete`, `disable_informer`), and `LocaleStringConfig.drop_hint` (6c923401, 9ca9ba10)
@@ -47,7 +49,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Documentation
 
 - Add `du.configurator()`, `du.UploadLite()`, modular config block tables, callback-updatable prop mappings, and a 0.4
-  migration guide to `README.md` (c0a8f41b, 6b7c7839, f3180feb, 53d9b726, d0bddafe, d60b1a81, 890ec8e5, cdd48f51)
+  migration guide to `README.md` (c0a8f41b, f3180feb, 53d9b726, d0bddafe, d60b1a81, 890ec8e5, cdd48f51, 108c555d,
+  4ac53830)
 
 ---
 

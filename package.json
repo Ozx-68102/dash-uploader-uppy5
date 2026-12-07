@@ -1,6 +1,6 @@
 {
   "name": "dash_uploader_uppy",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "A modern Dash file uploader component powered by Uppy",
   "main": "index.ts",
   "repository": {
